@@ -63,16 +63,16 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Later
 
-- **[PO] GitHub repo prep** — LICENSE (MIT), description, topics,
-  social preview (text for André to create the image from), CONTRIBUTING.md with
-  the CTA "write the contract for YOUR system and tell us where the language pinches".
-  NOTE (2026-07-02): the directory ISN'T even a git repo yet — `git init` + a first
-  commit are step zero of this item.
-  NOTE (2026-07-02): once the repo URL exists, sweep `marketing/` AND `site/`
-  for the `https://github.com/andre2654/pacto-lang` placeholder (currently in linkedin-launch.md,
-  show-hn.md, and site/index.html — 2 links there) and replace it.
+- **[PO] GitHub repo prep — REMAINDER** — most of this item landed on 2026-07-02
+  (see Done: repo is LIVE at https://github.com/andre2654/pacto-lang, public,
+  MIT LICENSE, description, 8 topics, URL sweep done, package.json repository
+  metadata). What REMAINS: CONTRIBUTING.md with the CTA "write the contract for
+  YOUR system and tell us where the language pinches" + social preview text
+  (for André to create the image from).
   NOTE (2026-07-02): once `marketing/demo.gif` is rendered (see
   marketing/RECORDING.md), embed it at the top of README.md.
+  NOTE: any code/docs change now needs `git commit` — commit at the end of each
+  iteration with a clear message (do NOT push without André's ok; local commits fine).
 - **[dev] Second domain example** — a contract for something non-bot (e.g. an
   e-commerce cart or a balance API) proving the language generalizes.
 - **[copy] Reddit posts** — `marketing/reddit.md`: r/programming (technical
@@ -146,6 +146,11 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Repo is LIVE and PUBLIC: https://github.com/andre2654/pacto-lang.
+  `git init` + first commit (66 files), MIT LICENSE, repo description, 8 topics,
+  [REPO_URL] placeholder sweep across marketing/ + site/ + this file,
+  package.json repository/homepage/license metadata. 82/82 tests green at push.
+  Remainder of "GitHub repo prep" (CONTRIBUTING.md + social preview text) stays in Later.
 - 2026-07-02 — `pacto build` with real Claude from scratch: 3 clean-room runs
   (examples/order-bot copy, system.mjs deleted), full story in
   `docs/build-run-log.md` (new). Run 1 (6:59, NOT approved) exposed a REAL loop
