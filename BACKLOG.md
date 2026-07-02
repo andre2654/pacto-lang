@@ -125,11 +125,6 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   on the social preview image from the GitHub repo prep item.
 - site: 3-line "publish on GitHub Pages" doc (settings → pages → /site dir)
   once the repo exists; zero build makes it free.
-- report copy: with zero translated invariants the exploration line reads
-  "0 action sequences generated (0 actions…)" — technically honest (the sweep
-  is skipped by design when nothing is checkable) but it reads like a failure
-  to a first-time `init` user; say "sweep skipped — no translated invariants
-  (run: pacto translate)" instead.
 - build: a candidate that fails to IMPORT (syntax error, missing export) still
   crashes the whole loop — scenario.js:48 throws on adapter.create failure and
   build3 doesn't catch it. Catch plain errors from verify() and feed "your
@@ -149,6 +144,13 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Report copy fix: with zero exercisable sequences the exploration
+  header no longer reads "0 action sequences generated" (looked like a failure
+  to first-time `pacto init` users) — it now says "sweep skipped (<reason>)"
+  with the reason (no Always clauses / no translated invariants → run: pacto
+  translate / nothing ran). Files: src/report3.js. 87/87 tests, demo exit 0.
+  (Iteration completed the code before Fable 5 credits ran out; committed and
+  logged afterward. The loop was then cancelled.)
 - 2026-07-02 — pt-BR README shipped (promoted from Ideas — Now empty, both
   Later items blocked on André): `README.pt-BR.md` (new), a full human-voice
   translation of README.md (not machine-literal), with a dated

@@ -73,8 +73,20 @@ export function renderReport(result, opts = {}) {
 
   // ---- model exploration -------------------------------------------------------
   if (exploration) {
-    L.push(`## MODEL EXPLORATION — ${exploration.sequences} action sequences generated (${exploration.totalActions ?? 0} actions, no AI, fixed seed)`, '');
     const invariants = Array.isArray(exploration.invariants) ? exploration.invariants : [];
+    if ((exploration.sequences ?? 0) > 0) {
+      L.push(`## MODEL EXPLORATION — ${exploration.sequences} action sequences generated (${exploration.totalActions ?? 0} actions, no AI, fixed seed)`, '');
+    } else {
+      // The sweep is skipped by design when nothing is exercisable — say so,
+      // instead of "0 action sequences generated", which reads like a failure
+      // to a first-time `pacto init` user.
+      const skipReason = invariants.length === 0
+        ? 'no Always clauses to explore'
+        : invariants.some((inv) => inv.source)
+          ? 'nothing ran — see the invariant notes below'
+          : 'no translated invariants — run: pacto translate';
+      L.push(`## MODEL EXPLORATION — sweep skipped (${skipReason})`, '');
+    }
     if (invariants.length === 0) L.push('(no Always clauses to explore)', '');
     for (const inv of invariants) {
       if (inv.status === 'pass') {
