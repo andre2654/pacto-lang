@@ -74,13 +74,14 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   in the CI README).
 - **[dev] GitHub Action** — `pacto verify` as a PR check (slice 1: doc on how
   to run it in CI with the exit code; slice 2: an actual action).
-- **[copy] `marketing/launch-checklist.md`** — promoted from Ideas 2026-07-02:
-  every written asset now exists (show-hn.md, reddit.md, linkedin-launch.md,
-  blog-code-review-is-dead.md, site/). The posting-order + timing playbook
-  across HN / LinkedIn / Reddit / blog: which asset first, what cross-links to
-  add (the blog is the long-form anchor the others point to), rendered media
-  (demo.gif/mp4) referenced as optional-but-recommended since it's still
-  blocked on André.
+- **[dev] npm publish prep** — added 2026-07-02 after the launch-checklist
+  item confirmed `pacto-lang` returns 404 on the npm registry: every asset's
+  CTA is `npx pacto-lang demo`, which FAILS for anyone who tries it today.
+  Agent slice: `package.json` `files` field audit, `npm pack --dry-run`
+  (tarball contents + size sanity — examples/ and marketing/ probably should
+  not ship), install the packed tarball in a temp dir and verify
+  `pacto demo` runs. The `npm publish` itself is André's call + credentials
+  (decision recorded in Done 2026-07-02, npm name entry).
 
 ## Ideas (parking lot — the PO promotes them when it makes sense)
 
@@ -144,6 +145,23 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Launch checklist shipped: `marketing/launch-checklist.md` — the
+  consolidated posting-order + timing playbook. Asset inventory table; 4 hard
+  gates (found the big one: **`pacto-lang` is 404 on npm** — every asset's CTA
+  is `npx pacto-lang demo`, which fails today; verify-from-temp-dir command
+  included); rendered media (gif/mp4/social image/Pages) as
+  recommended-not-blocking with an explicit "launch anyway" rule; day-by-day
+  schedule (blog T-3 → Show HN day 0 Tue-Thu 9-11am ET → LinkedIn EN same
+  afternoon → LinkedIn pt-BR + TabNews day 1 → r/programming day 1-2 →
+  r/brdev day 2-3 → r/ExperiencedDevs day 3+ only-if-fresh); resolved the
+  TabNews collision (blog pt-BR wins the slot, show-hn pt-BR variant demoted
+  to backup copy for smaller BR communities); cross-link matrix (blog =
+  anchor, social posts never link each other); flop contingency (one HN
+  resubmission is within norms); URL tracking table that feeds the two
+  post-publication edits (site footer link + this file). PO move: new Later
+  item "npm publish prep" from the 404 finding. No code touched; 84/84
+  tests, demo exit 0 (order-bot reports restored after the check — only run
+  timestamps had changed). Files: marketing/launch-checklist.md (new).
 - 2026-07-02 — Long-form launch blog post shipped:
   `marketing/blog-code-review-is-dead.md` — the ~1,500-word anchor asset the
   short posts (HN, Reddit, LinkedIn) can link to. Arc: rubber-stamp confession
