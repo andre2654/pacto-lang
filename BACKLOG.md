@@ -69,11 +69,6 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   <10 MB GitHub rendering budget noted in RECORDING.md.
   NOTE: any code/docs change now needs `git commit` — commit at the end of each
   iteration with a clear message (do NOT push without André's ok; local commits fine).
-- **[copy] Reddit posts** — `marketing/reddit.md`: r/programming (technical
-  angle) and r/ExperiencedDevs ("nobody reads the AI PRs" angle).
-  NOTE (2026-07-02): the wallet example's minimized counterexample (deposit
-  r4 → withdraw r4, double-applied retry) is prime material — idempotency
-  bugs resonate hard with backend devs.
 - **[dev] `--json` on verify** — machine-readable output for CI (probably
   almost exists already via report.json; the item is documenting it + exit codes
   in the CI README).
@@ -147,6 +142,14 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Reddit posts shipped: `marketing/reddit.md` — three targets,
+  three games: r/programming (text post telling the clean-room "the AI cheated"
+  story + the identify hash annotation, honest-limitations block),
+  r/ExperiencedDevs (discussion-only post per sub rules — the tool enters via
+  a disclosed comment ONLY if asked, wallet idempotency counterexample as the
+  proof point), r/brdev (pt-BR variant, bar tone). Includes posting order
+  (HN first), cross-post hygiene and the "don't defend AI — agree and
+  reposition" escalation note. No code touched; tests/demo green.
 - 2026-07-02 — Second domain example shipped: `examples/wallet/` — a
   payments-style balance API (deposits/withdrawals, idempotent request ids,
   compliance freeze, ledger = source of truth) proving the language is not
