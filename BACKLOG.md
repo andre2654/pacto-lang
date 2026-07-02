@@ -1,0 +1,252 @@
+# Pacto — Backlog & Evolution Loop
+
+> This file is read and updated by an autonomous agent every ~30 minutes.
+> It is the source of truth for what to do, what has been done, and how to operate.
+> André: edit freely — reorder priorities, cross items out, add ideas.
+> The agent respects the order of this file.
+
+---
+
+## Loop operating manual (the agent reads this first)
+
+You wear 3 hats at once: **PO** (prioritizes whatever maximizes the launch),
+**dev** (implements without breaking anything), and **copywriter** (writes
+promo material that sounds human, not corporate).
+
+**Product goal:** make the Pacto repo go viral — the contract language +
+deterministic gate for validating AI-generated code. Audience: devs/CTOs
+afraid of the AI code they approve without reading. Adoption hero: `npx pacto-lang demo`
+(zero friction) and `pacto identify` (immediate value in an existing repo).
+
+**Algorithm for each iteration (run it ONCE):**
+
+1. Read this entire file + the repo's README.md. Run `npm test` and
+   `node bin/pacto.js demo` to learn the actual state.
+2. Take the FIRST unblocked item in "## Now". If "Now" is empty, promote the
+   best item from "## Later". If both are empty, put on the PO hat: generate
+   3-5 new launch-focused ideas and promote the best one.
+3. Execute the ENTIRE item in the smallest version that delivers value (no
+   overengineering — if the item is big, ship slice 1 and break the rest
+   into new items).
+4. Validate: if you touched code, `npm test` green AND `node bin/pacto.js demo`
+   with exit 0 are mandatory. If you broke something and couldn't fix it this
+   iteration, REVERT and log the reason.
+5. Update this file: move the item to "## Done" (at the top, with the date,
+   a 1-line result, and files touched); add newly discovered ideas to
+   "## Ideas"; adjust priorities if the landscape changed.
+6. Finish with a 3-5 line report: what you shipped, where it lives, and what
+   André needs to review/decide (if anything).
+
+**Guardrails (non-negotiable):**
+
+- ONE item per iteration. A small shippable increment > half an epic.
+- Zero new npm dependencies. Plain ESM, Node >= 18, like the rest of the repo.
+- Do not change the frozen interfaces in `docs/SPEC-v3.md` — additive changes only.
+- Marketing content (posts, landing page): ONLY files in the repo
+  (`marketing/`, `site/`). NEVER publish anything anywhere — André reviews
+  and posts. Posts ship in BOTH pt-BR and EN variants (deliberate — the
+  maintainer also posts on Brazilian LinkedIn), hooks in the first line.
+- Copy: human voice, first person, story before feature. "Revolutionary",
+  "game-changer", emoji spam, and corporate-release tone are banned.
+- The AI verbs (`translate`/`build`/`identify`) may call `claude -p` for
+  real. If the backend is unavailable, log it and pick another item.
+- Respect what "Done" already records — do not redo work or undo decisions
+  without justifying it here in this file.
+- The iteration agent's final report to the maintainer is written in
+  Portuguese (pt-BR); everything committed to the repo is English.
+
+---
+
+## Now (order = priority)
+
+(empty — 2026-07-02 batch drained; next loop the PO promotes from Later)
+
+## Later
+
+- **[PO] GitHub repo prep** — LICENSE (MIT), description, topics,
+  social preview (text for André to create the image from), CONTRIBUTING.md with
+  the CTA "write the contract for YOUR system and tell us where the language pinches".
+  NOTE (2026-07-02): the directory ISN'T even a git repo yet — `git init` + a first
+  commit are step zero of this item.
+  NOTE (2026-07-02): once the repo URL exists, sweep `marketing/` AND `site/`
+  for the `[REPO_URL]` placeholder (currently in linkedin-launch.md,
+  show-hn.md, and site/index.html — 2 links there) and replace it.
+  NOTE (2026-07-02): once `marketing/demo.gif` is rendered (see
+  marketing/RECORDING.md), embed it at the top of README.md.
+- **[dev] Second domain example** — a contract for something non-bot (e.g. an
+  e-commerce cart or a balance API) proving the language generalizes.
+- **[copy] Reddit posts** — `marketing/reddit.md`: r/programming (technical
+  angle) and r/ExperiencedDevs ("nobody reads the AI PRs" angle).
+- **[dev] `--json` on verify** — machine-readable output for CI (probably
+  almost exists already via report.json; the item is documenting it + exit codes
+  in the CI README).
+- **[copy] Long-form technical blog post** — "Why code review is dead" /
+  the v1→v3 story with the real bugs the gate caught (material from this session).
+  NOTE (2026-07-02): docs/build-run-log.md is prime material — the AI compiler
+  read the reference solution when left unsandboxed ("it cheated; the gate
+  didn't care — the benchmark did"), plus a real ESM-cache bug the run exposed.
+- **[dev] GitHub Action** — `pacto verify` as a PR check (slice 1: doc on how
+  to run it in CI with the exit code; slice 2: an actual action).
+
+## Ideas (parking lot — the PO promotes them when it makes sense)
+
+- Mutation testing to calibrate the gate ("this contract detects N% of
+  injected bugs") — powerful but doesn't block the launch.
+- `pacto watch` — re-verify on save.
+- Generic HTTP adapter (baseURL + action mapping).
+- Web playground (parser runs in the browser, contract → gate live).
+- pt-BR translation of the README (`README.pt-BR.md`).
+- "verified by pacto" badge for adopters' READMEs.
+- `identify`: detect modules whose dominant exports return non-JSON values
+  (generators, functions, Sets) and suggest system-mode instead of
+  producing tables doomed to unconfirmed (seen in src/contract.js, which
+  exports only `parseContract` → a giant AST; poor fit for fn-mode).
+- `identify`: drafts vary quite a bit between runs (17→27 confirmed rows on the
+  same source). Document the expectation in the README ("drafts vary; confirmation
+  is deterministic") or offer `--rows N` to request more coverage.
+- README: link `examples/identified/` on the `identify` verb's line as
+  proof it works on real code.
+- `init`: `--force` to overwrite, and/or named templates (`--example order-bot`)
+  once there is a second domain example to offer.
+- `marketing/launch-checklist.md` — the posting-order + timing playbook across
+  HN / LinkedIn / Reddit once all three assets exist (which asset first, what
+  cross-links to add, when the [REPO_URL] sweep must have happened).
+- report paths: the report header prints contract/system/adapter as absolute
+  paths (`/Users/you/...`) — printing them relative to the cwd would make
+  reports, CI logs, and recordings cleaner (noticed while scripting
+  marketing/demo.tape; the widest report lines are exactly these).
+- site: once `marketing/demo.mp4`/`.webm` are rendered (see marketing/RECORDING.md),
+  copy them into `site/` and uncomment the ready-made `<video>` block in
+  `site/index.html` (the static excerpt below it stays as fallback).
+- site: og:/twitter: social-preview meta tags for `site/index.html` — blocked
+  on the social preview image from the GitHub repo prep item.
+- site: 3-line "publish on GitHub Pages" doc (settings → pages → /site dir)
+  once the repo exists; zero build makes it free.
+- report copy: with zero translated invariants the exploration line reads
+  "0 action sequences generated (0 actions…)" — technically honest (the sweep
+  is skipped by design when nothing is checkable) but it reads like a failure
+  to a first-time `init` user; say "sweep skipped — no translated invariants
+  (run: pacto translate)" instead.
+- build: a candidate that fails to IMPORT (syntax error, missing export) still
+  crashes the whole loop — scenario.js:48 throws on adapter.create failure and
+  build3 doesn't catch it. Catch plain errors from verify() and feed "your
+  module crashed the gate: <msg>" back as retry feedback; rethrow errors
+  carrying .exitCode (those are config problems, retrying wastes AI calls).
+  Latent, not observed in the real runs (both candidates always imported).
+- stage checks are shape-coupled to the trace vocabulary of the implementation
+  they were translated against — run 1's candidates escaped every stage check
+  (WHERE: unknown on a failure the flow could have localized) because their
+  validate output was {ok, detail}, not {approved|refused}. Ideas: contract
+  Flow lines pin the stage-output vocabulary, and/or the build prompt includes
+  the props stageChecks source so the AI writes traces the checks can judge.
+  (Partially mitigated: the prompt now mandates { stage, output }.)
+- build: `--iters` burned on wrong-language replies etc. could be cheaper —
+  a pre-gate smoke call ("does the module import? does createBot exist?")
+  before the full 300-sequence sweep would fail faster on broken candidates.
+
+## Done
+
+- 2026-07-02 — `pacto build` with real Claude from scratch: 3 clean-room runs
+  (examples/order-bot copy, system.mjs deleted), full story in
+  `docs/build-run-log.md` (new). Run 1 (6:59, NOT approved) exposed a REAL loop
+  bug: attempts shared one --out path and Node's ESM cache made the gate
+  re-judge candidate 1 forever — a correct fix generated on attempt 2 was
+  rejected twice; fixed with unique attempt paths (system.attempt-N.mjs kept as
+  audit trail, --out holds latest) + regression test. Run 2 ("approved" in 1
+  iteration) was a LIE: transcripts prove `claude -p` (agentic, has tools) read
+  examples/order-bot/system.mjs — the reference! — and paraphrased it; honest
+  runs need an empty cwd + `--tools ""` (documented in README with the
+  build-run-log link). Run 3, sandboxed: APPROVED in 2 iterations (5:08) — the
+  gate caught the same X-Bacon-vs-X-Burger closest-match bug two independent
+  Claudes wrote, feedback fixed it on the first retry. Prompt hardened from
+  observed frictions (trace shape { stage, output } — run 3 complied, run 1
+  didn't; absolute output location) + per-iteration gate verdict line. 3
+  frictions filed in Ideas. 82/82 tests (2 new), demo green. Files:
+  src/build3.js, bin/pacto.js, tests/ai.test.mjs, README.md,
+  docs/build-run-log.md (new).
+- 2026-07-02 — Landing page shipped: `site/index.html`, ONE self-contained
+  static file (inline CSS/JS, data-URI favicon, no external assets — works
+  via file:// by construction). Dark terminal aesthetic; thesis in one
+  sentence under the hero "You don't trust ~~the AI~~. You trust the gate.";
+  the real rejection excerpt (stage blame + THE ERROR IS HERE + minimized
+  counterexample) in a styled terminal window; 3-step "how the trust flips";
+  quickstart (demo/init/identify) with copy buttons (clipboard API +
+  execCommand fallback so file:// works); honest-limitations section;
+  confession hook in the maintainer's voice. GitHub links are `[REPO_URL]`
+  (sweep note on GitHub repo prep updated to include site/). A commented
+  `<video>` block sits ready for marketing/demo.mp4/.webm once André records
+  (idea filed). Verified rendered at 1280px and 301px: no horizontal
+  overflow (the terminal scrolls internally), section rhythm checked (fixed
+  a .wrap-vs-element CSS specificity bug found during verification). No
+  engine code touched; 80/80 tests, demo exit 0. Files: site/index.html (new).
+- 2026-07-02 — Video/GIF demo tape shipped: `marketing/demo.tape` (vhs script,
+  render instructions in the header) + `marketing/demo-pace.sh` (hidden pacing
+  wrapper — the raw demo prints in <1s; the wrapper runs the real command and
+  replays the output at reading speed, lingering on blame/counterexample/
+  verdict lines; verified byte-identical to the raw output) +
+  `marketing/RECORDING.md` (install → render → pre-publish checklist).
+  Timeline measured for real, not guessed: paced output 57s, full recording
+  ~70s, ends on the VERDICT (acceptance 60-90s ✓). vhs isn't installed on
+  this machine, so per the item's fallback the tape ships ready to render —
+  `brew install vhs && vhs marketing/demo.tape` is all André needs. Outputs
+  gif + mp4 + webm (the small ones feed the future landing page). No code
+  touched; 80/80 tests, demo exit 0. Files: marketing/demo.tape,
+  marketing/demo-pace.sh, marketing/RECORDING.md (all new).
+- 2026-07-02 — Show HN kit shipped: `marketing/show-hn.md` with 3 title options
+  (80-char safe), the author's first comment (story-first: the rubber-stamp
+  confession → workflow → the real hashStr("A") annotation quoted verbatim →
+  4 honest limitations → `npx pacto-lang demo` + "where does the language
+  pinch" CTA), 6 prepared FAQ replies (vs Cucumber, vs PBT, adapter
+  bottleneck, "trusting AI again" on translate, non-deterministic/LLM systems,
+  why not tests — paste-when-asked, not preloaded), HN etiquette/timing notes
+  for André, and a pt-BR variant for TabNews. Repo link stays `[REPO_URL]`
+  until GitHub prep lands (sweep note updated). No code touched; 80/80 tests,
+  demo exit 0. Files: marketing/show-hn.md (new).
+- 2026-07-02 — LinkedIn launch post shipped: `marketing/linkedin-launch.md` (new
+  dir) with 3 hooks in EN + 3 in pt-BR (confession / the wrong number / "code
+  review didn't survive"), full post bodies in both languages following the arc
+  fear → real hash-annotation proof (util3.contract.md line 72, quoted verbatim)
+  → thesis (trust the gate, not the AI) → `npx pacto-lang demo` + repo CTA.
+  Repo link is a `[REPO_URL]` placeholder until GitHub prep lands (note added to
+  that item). Usage notes for André at the top of the file. No code touched;
+  80/80 tests, demo exit 0. Files: marketing/linkedin-launch.md (new).
+- 2026-07-02 — `pacto init` shipped: drops a starter `contract.md` + a heavily
+  commented `adapter.mjs` (SPEC §3 interface, with a built-in dummy counter)
+  into the cwd, prints next steps, refuses to overwrite existing files (checks
+  everything before writing anything). The generated pair passes
+  `pacto verify contract.md --adapter adapter.mjs` out of the box
+  (APPROVED WITH WARNINGS, exit 0 — Always clauses honestly UNCHECKED until
+  `pacto translate`); verified end-to-end in an empty dir. 80/80 tests
+  (4 new), demo green. Files: src/init.js (new), bin/pacto.js (verb + usage),
+  tests/init.test.mjs (new), README.md (quickstart + helpers line).
+- 2026-07-02 — npm name decided: `pacto` is TAKEN on npm (an abandoned "framework
+  for non SPA websites", v0.7.3, last touched 2022) and so is `pacto-cli`;
+  `pacto-lang`, `pactolang` and `pacto-spec` are free. Decision: package name
+  **`pacto-lang`**, keeping `"bin": { "pacto": ... }` — npx runs a package's
+  single bin regardless of its name, so the zero-friction path is
+  `npx pacto-lang demo` and the installed command stays `pacto`. Rejected:
+  `@saraiva/pacto` (scoped names hurt discoverability and make the npx
+  one-liner uglier). Publishing itself remains André's call. 76/76 tests,
+  demo green. Files: package.json, README.md (quickstart + 1-line note),
+  BACKLOG.md (manual's hero command updated).
+- 2026-07-02 — `pacto identify` validated with real Claude on two modules of the
+  repo itself: src/util3.js (27 case rows confirmed, 1 honest unconfirmed —
+  the AI guessed a hash and the gate annotated the real measured value) and
+  src/parser.js, 282 lines (18/18 confirmed, zero unconfirmed). Frictions found
+  in the real runs and fixed: fn-mode prompt hardened (one argument per
+  column, cell = a single JSON value with no stray comma, NaN/Infinity banned,
+  no table for functions that return a function/generator/Set) + defensive
+  parsing in the self-validation (trailing comma tolerated; resplit by arity
+  when the AI collapses "a, b" into a single cell) — each fix with a regression
+  test in the fake-ai. Decision: the larger module was src/parser.js instead of
+  src/contract.js (single export, markdown→giant AST; poor fit for fn-mode;
+  became an idea). 76/76 tests, demo green. Files: src/identify.js, tests/ai.test.mjs,
+  tests/fixtures/fake-ai.mjs, examples/identified/{util3,parser}.contract.md,
+  examples/identified/README.md.
+- 2026-07-02 — Full v3 engine built via a 65-agent workflow
+  (parser, runner+blame, explorer+shrinking, report, order-bot demo, AI verbs,
+  6-verb CLI), adversarial review with 26 confirmed findings fixed.
+  76/76 tests, deterministic demo green. Files: src/*, bin/pacto.js,
+  examples/order-bot/*, docs/SPEC-v3.md, README.md.
+- 2026-07-01 — v1 (pure functions, .pacto) + LANGUAGE.md (9 keywords + `->`) +
+  evaluation artifacts (order-bot contract/report).

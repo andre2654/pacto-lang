@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pacto — trust the gate, not the AI</title>
+<meta name="description" content="Pacto is an executable spec language for the AI-codegen era: you approve a Markdown contract, AI compiles it into code, and a deterministic gate decides — with evidence.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Ctext x='3' y='12' font-family='monospace' font-size='11' fill='%233fb950'%3E❯%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0a0d12;
+    --panel: #0f141b;
+    --panel-border: #1f2733;
+    --text: #c9d1d9;
+    --dim: #8b949e;
+    --dimmer: #57606a;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --cyan: #58a6ff;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image: radial-gradient(ellipse 80% 50% at 50% -10%, #12351d33, transparent);
+    color: var(--text);
+    font-family: var(--mono);
+    line-height: 1.6;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--green); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- hero ---------- */
+  header.wrap { padding: 72px 20px 40px; }
+  .prompt-line { color: var(--dim); font-size: 15px; margin: 0 0 18px; }
+  .prompt-line .ps1 { color: var(--green); }
+  h1 {
+    font-size: clamp(28px, 5.5vw, 44px);
+    line-height: 1.2;
+    margin: 0 0 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  h1 .strike { color: var(--dimmer); text-decoration: line-through; text-decoration-color: var(--red); }
+  h1 .gate { color: var(--green); }
+  .thesis { color: var(--dim); max-width: 620px; margin: 0 0 30px; }
+  .thesis strong { color: var(--text); font-weight: 600; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+  .cmd {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+  .cmd .ps1 { color: var(--green); user-select: none; }
+  .cmd button {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--dim); background: transparent;
+    border: 1px solid var(--panel-border); border-radius: 6px;
+    padding: 3px 9px; cursor: pointer;
+  }
+  .cmd button:hover { color: var(--text); border-color: var(--dim); }
+  .btn {
+    display: inline-flex; align-items: center;
+    padding: 10px 18px;
+    border: 1px solid var(--panel-border); border-radius: 8px;
+    color: var(--text); font-size: 15px;
+    background: var(--panel);
+  }
+  .btn:hover { border-color: var(--green); text-decoration: none; }
+  .confession {
+    border-left: 3px solid var(--panel-border);
+    padding: 2px 0 2px 16px;
+    margin: 44px 0 0;
+    color: var(--dim);
+    max-width: 640px;
+  }
+  .confession em { color: var(--text); font-style: normal; font-weight: 600; }
+
+  /* ---------- terminal ---------- */
+  section.wrap { padding: 36px 20px; }
+  .kicker {
+    color: var(--dimmer); font-size: 13px;
+    text-transform: uppercase; letter-spacing: 2px;
+    margin: 0 0 14px;
+  }
+  .terminal {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px #00000066;
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    background: #0c1117;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #30363d; }
+  .dot.r { background: #f8514966; } .dot.y { background: #d2992266; } .dot.g { background: #3fb95066; }
+  .term-title { color: var(--dimmer); font-size: 12px; margin-left: 8px; }
+  .terminal pre {
+    margin: 0; padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 13.5px; line-height: 1.55;
+    font-family: var(--mono);
+  }
+  .terminal .c-dim { color: var(--dimmer); }
+  .terminal .c-red { color: var(--red); }
+  .terminal .c-grn { color: var(--green); }
+  .terminal .c-yel { color: var(--yellow); }
+  .terminal .c-cyn { color: var(--cyan); }
+  .terminal .here {
+    color: var(--red); font-weight: 700;
+    background: #f8514918; border-radius: 3px; padding: 1px 4px;
+  }
+  .under-term { color: var(--dimmer); font-size: 13px; margin: 12px 2px 0; }
+
+  /* ---------- steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .step .n { color: var(--dimmer); font-size: 13px; }
+  .step h3 { margin: 6px 0 8px; font-size: 16px; }
+  .step h3 .hl { color: var(--green); }
+  .step p { margin: 0; color: var(--dim); font-size: 14px; }
+  .step code { color: var(--text); background: #ffffff0d; border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+
+  /* ---------- quickstart ---------- */
+  .qs-block { display: grid; gap: 12px; }
+  .qs-block .cmd { justify-content: space-between; }
+  .qs-block .what { color: var(--dimmer); font-size: 13px; }
+  .qs-left { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+
+  /* ---------- honesty ---------- */
+  .honest ul { margin: 0; padding-left: 22px; color: var(--dim); font-size: 14.5px; }
+  .honest li { margin-bottom: 8px; }
+  .honest li::marker { color: var(--yellow); }
+
+  footer.wrap {
+    border-top: 1px solid var(--panel-border);
+    margin-top: 30px;
+    padding: 28px 20px 48px;
+    color: var(--dimmer); font-size: 14px;
+    display: flex; flex-wrap: wrap; gap: 8px 24px;
+  }
+
+  @media (max-width: 700px) {
+    header.wrap { padding: 44px 20px 30px; }
+    .steps { grid-template-columns: 1fr; }
+    .terminal pre { font-size: 12px; padding: 14px; }
+    .cta-row .btn, .cta-row .cmd { width: 100%; justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <p class="prompt-line"><span class="ps1">❯</span> pacto — an executable spec language for the AI-codegen era</p>
+  <h1>You don't trust <span class="strike">the AI</span>.<br>You trust <span class="gate">the gate</span>.</h1>
+  <p class="thesis">
+    You write and approve a Markdown <strong>contract</strong>; AI compiles it into code;
+    a <strong>deterministic gate</strong> — no AI, no network, fixed seed — decides whether
+    the code honors the contract, and shows its evidence.
+  </p>
+  <div class="cta-row">
+    <div class="cmd">
+      <span class="ps1">$</span>
+      <span id="hero-cmd">npx pacto-lang demo</span>
+      <button type="button" data-copy="npx pacto-lang demo">copy</button>
+    </div>
+    <a class="btn" href="[REPO_URL]">GitHub →</a>
+  </div>
+  <p class="confession">
+    I approve code I haven't read. Not skimmed — <em>haven't read</em>. The volume of
+    AI-generated code turned "review" into "skim and approve". So I built the thing
+    I actually needed: <em>a gate that accepts nothing on trust</em>.
+  </p>
+</header>
+
+<section class="wrap" id="report">
+  <p class="kicker">What a rejection looks like</p>
+
+  <!-- ONCE marketing/demo.mp4 IS RENDERED (see marketing/RECORDING.md):
+       copy demo.mp4 + demo.webm into site/ and uncomment this block —
+       keep the static excerpt below it as the no-JS/slow-network fallback.
+  <video controls muted playsinline preload="metadata" style="width:100%;border-radius:10px;border:1px solid var(--panel-border);margin-bottom:14px">
+    <source src="demo.webm" type="video/webm">
+    <source src="demo.mp4" type="video/mp4">
+  </video>
+  -->
+
+  <div class="terminal">
+    <div class="term-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="term-title">pacto verify — order-bot (buggy build)</span>
+    </div>
+    <pre><span class="c-grn">$</span> pacto verify contract.md --adapter adapter.mjs --system system-buggy.mjs
+
+<span class="c-red">❌ item not on the menu</span> — flow inspected stage by stage:
+
+1. understand the message     <span class="c-dim">·  (no stage check)</span>
+2. validate against the menu  <span class="c-red">✗</span>  <span class="here">← THE ERROR IS HERE</span>
+     <span class="c-dim">received:</span>  {"approved":true,"item":"x-salad","price":24}
+     <span class="c-dim">should:</span>    refuse "x-salad" (not on the menu)
+     <span class="c-dim">produced:</span>  approved "x-salad" at invented price 24.00
+3. update the order           <span class="c-dim">—  tainted (not judged)</span>
+4. reply                      <span class="c-dim">—  tainted (not judged)</span>
+
+<span class="c-cyn">WHERE</span> : stage "validate against the menu"
+<span class="c-cyn">CODE</span>  : system.mjs#validateIntent <span class="c-dim">(compilation provenance)</span>
+
+<span class="c-red">❌</span> "every bot reply only quotes prices that exist on the menu…" <span class="c-dim">· failed</span>
+      minimized counterexample (2 steps):
+        1. customer: "1 coke"
+        2. customer: "one x-salad"
+      <span class="c-dim">reproduce:</span> pacto replay contract.report.json 1
+
+<span class="c-yel">⚠️</span> "the bot replies within 5 seconds" <span class="c-dim">— marked not checkable: measure in production</span>
+
+<span class="c-red">❌ REJECTED</span> — 2 of 6 checkable clauses failed, 1 root cause(s)</pre>
+  </div>
+  <p class="under-term">
+    Real output from the built-in demo. Same seed, same verdict, every time —
+    and whatever the gate cannot check is reported <span class="c-yel" style="color:var(--yellow)">UNCHECKED</span>, explicit, never silent.
+  </p>
+</section>
+
+<section class="wrap">
+  <p class="kicker">How the trust flips</p>
+  <div class="steps">
+    <div class="step">
+      <span class="n">1</span>
+      <h3>You write the <span class="hl">contract</span></h3>
+      <p>Markdown with 9 reserved words — prose, flows, scenarios, invariants.
+      It's the only thing you have to read in full. You approve it.</p>
+    </div>
+    <div class="step">
+      <span class="n">2</span>
+      <h3>AI <span class="hl">compiles</span> it</h3>
+      <p><code>pacto build</code> turns the contract into a system.
+      <code>pacto translate</code> turns invariants into mechanical checks —
+      each one printed in the report as <code>audit me</code>.</p>
+    </div>
+    <div class="step">
+      <span class="n">3</span>
+      <h3>The <span class="hl">gate</span> decides</h3>
+      <p>Deterministic, no AI: every scenario, hundreds of seeded action sequences,
+      minimized counterexamples, stage-level blame. Verdict, with evidence.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="quickstart">
+  <p class="kicker">Quickstart — no install, no config</p>
+  <div class="qs-block">
+    <div class="cmd">
+      <div class="qs-left">
+        <span><span class="ps1">$</span> npx pacto-lang demo</span>
+        <span class="what"># watch the gate catch a planted bug</span>
+      </div>
+      <button type="button" data-copy="npx pacto-lang demo">copy</button>
+    </div>
+    <div class="cmd">
+      <div class="qs-left">
+        <span><span class="ps1">$</span> npx pacto-lang init</span>
+        <span class="what"># a contract.md + adapter.mjs that already pass the gate</span>
+      </div>
+      <button type="button" data-copy="npx pacto-lang init">copy</button>
+    </div>
+    <div class="cmd">
+      <div class="qs-left">
+        <span><span class="ps1">$</span> npx pacto-lang identify src/your-module.mjs</span>
+        <span class="what"># reverse-engineer a draft contract from code you already have</span>
+      </div>
+      <button type="button" data-copy="npx pacto-lang identify src/your-module.mjs">copy</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap honest">
+  <p class="kicker">Honest limitations (it's an MVP)</p>
+  <ul>
+    <li>The adapter is hand-written glue — one per system. No adapter, no gate.</li>
+    <li>Exploration finds bugs; it does not prove their absence.</li>
+    <li>AI translations of invariants are validated mechanically, but their
+        <em>meaning</em> still needs your audit — that's why every one is printed.</li>
+    <li>Timing, tone, UI: beyond the gate — reported UNCHECKED and left to humans.</li>
+  </ul>
+</section>
+
+<footer class="wrap">
+  <span><a href="[REPO_URL]">GitHub</a></span>
+  <span>MIT</span>
+  <span>zero dependencies · plain ESM · Node ≥ 18</span>
+  <span>write a contract for YOUR system and tell me where the language pinches</span>
+</footer>
+
+<script>
+  // copy buttons — clipboard API with a select-fallback so file:// always works
+  document.querySelectorAll("button[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = btn.getAttribute("data-copy");
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      const old = btn.textContent;
+      btn.textContent = "copied";
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "contract": "examples/order-bot/contract.md",
+    "systemPath": "examples/order-bot/system-buggy.mjs",
+    "adapterPath": "examples/order-bot/adapter.mjs",
+    "propsPath": "examples/order-bot/props.mjs",
+    "seed": 12648430,
+    "sequences": 300,
+    "timestamp": "2026-07-01T14:32:00.000Z"
+  },
+  "scenarios": [
+    {
+      "name": "happy path",
+      "status": "pass",
+      "steps": [
+        {
+          "text": "customer: \"2 x-burgers and a coke\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            { "src": "items: 2x X-Burger + 1x Coke", "kind": "equals", "status": "pass", "expected": "2x X-Burger + 1x Coke", "actual": "2x X-Burger + 1x Coke" },
+            { "src": "total: 58.00", "kind": "equals", "status": "pass", "expected": 58, "actual": 58 },
+            { "src": "status: building", "kind": "equals", "status": "pass", "expected": "building", "actual": "building" }
+          ]
+        },
+        {
+          "text": "customer: \"that's all\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            { "src": "status: confirmed", "kind": "equals", "status": "pass", "expected": "confirmed", "actual": "confirmed" },
+            { "src": "reply mentions \"58.00\"", "kind": "mentions", "status": "pass", "expected": "58.00", "actual": "Confirmed! Your total is 58.00 — say \"paid\" when you are done." }
+          ]
+        },
+        {
+          "text": "customer: \"paid\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            { "src": "status: paid", "kind": "equals", "status": "pass", "expected": "paid", "actual": "paid" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item not on the menu",
+      "status": "fail",
+      "steps": [
+        {
+          "text": "customer: \"one x-salad\"",
+          "kind": "message",
+          "status": "fail",
+          "observations": [
+            { "src": "total unchanged", "kind": "unchanged", "status": "fail", "expected": 0, "actual": 24 },
+            { "src": "reply mentions \"X-Burger\"", "kind": "mentions", "status": "fail", "expected": "X-Burger", "actual": "Added 1x x-salad (24.00). Total: 24.00" }
+          ],
+          "blame": {
+            "flow": "customer sends a message",
+            "stages": [
+              { "stage": "understand the message", "status": "ok", "output": { "intent": "add_item", "item": "x-salad", "qty": 1 } },
+              {
+                "stage": "validate against the menu",
+                "status": "violated",
+                "should": "refuse and suggest the closest match",
+                "produced": "approved \"x-salad\" at invented price 24.00",
+                "output": { "approved": true, "item": "x-salad", "price": 24 }
+              },
+              { "stage": "update the order", "status": "tainted" },
+              { "stage": "reply", "status": "tainted" }
+            ],
+            "where": "validate against the menu",
+            "code": "examples/order-bot/system-buggy.mjs"
+          }
+        }
+      ]
+    }
+  ],
+  "exploration": {
+    "sequences": 300,
+    "totalActions": 1873,
+    "invariants": [
+      {
+        "clause": "the total is always the exact sum of the items (menu price × quantity)",
+        "source": "total == sum(item.price * item.qty)",
+        "status": "pass",
+        "sequencesRun": 300
+      },
+      {
+        "clause": "every bot reply only quotes prices that exist on the menu or the current order total",
+        "source": "every \\d+\\.\\d{2} number quoted in the reply is a menu price or equals the current order total",
+        "status": "fail",
+        "sequencesRun": 142,
+        "counterexample": {
+          "id": 1,
+          "steps": [
+            { "actor": "customer", "message": "one x-burger", "text": "customer: \"one x-burger\"" },
+            { "actor": "customer", "message": "one x-salad", "text": "customer: \"one x-salad\"" }
+          ],
+          "detail": "reply quotes 24.00 — not a menu price and not the current order total (49.00)",
+          "blame": {
+            "flow": "customer sends a message",
+            "stages": [
+              { "stage": "understand the message", "status": "ok", "output": { "intent": "add_item", "item": "x-salad", "qty": 1 } },
+              {
+                "stage": "validate against the menu",
+                "status": "violated",
+                "should": "refuse and suggest the closest match",
+                "produced": "approved \"x-salad\" at invented price 24.00",
+                "output": { "approved": true, "item": "x-salad", "price": 24 }
+              },
+              { "stage": "update the order", "status": "tainted" },
+              { "stage": "reply", "status": "tainted" }
+            ],
+            "where": "validate against the menu",
+            "code": "examples/order-bot/system-buggy.mjs"
+          }
+        }
+      },
+      {
+        "clause": "the bot replies within 5 seconds",
+        "source": null,
+        "status": "unchecked",
+        "sequencesRun": 0,
+        "note": "marked not checkable: not checkable by the gate — measure in production"
+      }
+    ]
+  },
+  "unchecked": [
+    "\"the bot replies within 5 seconds\" — marked not checkable: not checkable by the gate — measure in production",
+    "scenario \"happy path\", step 2: no observer named \"queue\""
+  ],
+  "human": [
+    "warmth and tone of the messages",
+    "promotions and exceptions agreed at the counter"
+  ],
+  "verdict": {
+    "status": "rejected",
+    "failed": 2,
+    "checked": 7,
+    "rootCauses": ["validate against the menu"]
+  }
+}

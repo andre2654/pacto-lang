@@ -1,0 +1,283 @@
+{
+  "meta": {
+    "contract": "/Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.md",
+    "systemPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/system-buggy.mjs",
+    "adapterPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/adapter.mjs",
+    "propsPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.props.mjs",
+    "seed": 12648430,
+    "sequences": 300,
+    "timestamp": "2026-07-02T14:13:00.179Z"
+  },
+  "scenarios": [
+    {
+      "name": "happy path",
+      "status": "pass",
+      "steps": [
+        {
+          "text": "customer: \"2 x-burgers and a coke\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "items: 2x X-Burger + 1x Coke",
+              "kind": "equals",
+              "status": "pass",
+              "expected": "2x X-Burger + 1x Coke",
+              "actual": "2x X-Burger + 1x Coke"
+            },
+            {
+              "src": "total: 58.00",
+              "kind": "equals",
+              "status": "pass",
+              "expected": 58,
+              "actual": 58
+            },
+            {
+              "src": "status: building",
+              "kind": "equals",
+              "status": "pass",
+              "expected": "building",
+              "actual": "building"
+            }
+          ]
+        },
+        {
+          "text": "customer: \"that's all\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "status: confirmed",
+              "kind": "equals",
+              "status": "pass",
+              "expected": "confirmed",
+              "actual": "confirmed"
+            },
+            {
+              "src": "reply mentions \"58.00\"",
+              "kind": "mentions",
+              "status": "pass",
+              "expected": "58.00",
+              "actual": "Order confirmed: 2x X-Burger + 1x Coke — total R$ 58.00. Send \"paid\" once you have paid."
+            }
+          ]
+        },
+        {
+          "text": "customer: \"paid\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "status: paid",
+              "kind": "equals",
+              "status": "pass",
+              "expected": "paid",
+              "actual": "paid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cancel after paying",
+      "status": "pass",
+      "steps": [
+        {
+          "text": "given a paid order of 58.00",
+          "kind": "given",
+          "status": "pass",
+          "observations": []
+        },
+        {
+          "text": "customer: \"cancel it\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "status still: paid",
+              "kind": "equals",
+              "status": "pass",
+              "expected": "paid",
+              "actual": "paid"
+            },
+            {
+              "src": "reply mentions \"attendant\"",
+              "kind": "mentions",
+              "status": "pass",
+              "expected": "attendant",
+              "actual": "A paid order cannot be cancelled here — please talk to a human attendant."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item not on the menu",
+      "status": "fail",
+      "steps": [
+        {
+          "text": "customer: \"one x-salad\"",
+          "kind": "message",
+          "status": "fail",
+          "observations": [
+            {
+              "src": "total unchanged",
+              "kind": "unchanged",
+              "status": "fail",
+              "expected": 0,
+              "actual": 24
+            },
+            {
+              "src": "reply mentions \"X-Burger\"",
+              "kind": "mentions",
+              "status": "fail",
+              "expected": "X-Burger",
+              "actual": "Added 1x x-salad (R$ 24.00). Total: R$ 24.00."
+            }
+          ],
+          "blame": {
+            "flow": "customer sends a message",
+            "stages": [
+              {
+                "stage": "understand the message",
+                "status": "unchecked",
+                "output": {
+                  "intent": "add_item(\"x-salad\", 1)"
+                }
+              },
+              {
+                "stage": "validate against the menu",
+                "status": "violated",
+                "should": "refuse \"x-salad\" (not on the menu) and suggest the closest match",
+                "produced": "approved \"x-salad\" at invented price 24.00",
+                "output": {
+                  "approved": true,
+                  "item": "x-salad",
+                  "price": 24
+                }
+              },
+              {
+                "stage": "update the order",
+                "status": "tainted",
+                "output": {
+                  "status": "building",
+                  "total": 24,
+                  "items": [
+                    {
+                      "name": "x-salad",
+                      "price": 24,
+                      "qty": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "stage": "reply",
+                "status": "tainted",
+                "output": "Added 1x x-salad (R$ 24.00). Total: R$ 24.00."
+              }
+            ],
+            "where": "validate against the menu",
+            "code": "examples/order-bot/system.mjs#validateIntent"
+          }
+        }
+      ]
+    }
+  ],
+  "exploration": {
+    "sequences": 300,
+    "totalActions": 1729,
+    "invariants": [
+      {
+        "clause": "the total is always the exact sum of the items (menu price × quantity)",
+        "source": "total == sum(menuPrice(item) × qty) over state.items; skipped when an item has no menu price (sum undefined)",
+        "status": "pass",
+        "sequencesRun": 300
+      },
+      {
+        "clause": "a paid order never changes its value or items",
+        "source": "status == paid implies items and total frozen for all later actions",
+        "status": "pass",
+        "sequencesRun": 300
+      },
+      {
+        "clause": "every bot reply only quotes prices that exist on the menu or the current order total",
+        "source": "every \\d+.\\d{2} number in the last reply is a menu price or equals the current total",
+        "status": "fail",
+        "sequencesRun": 300,
+        "failedAtSequence": 2,
+        "counterexample": {
+          "id": 1,
+          "steps": [
+            {
+              "actor": "customer",
+              "message": "1 coke",
+              "text": "customer: \"1 coke\""
+            },
+            {
+              "actor": "customer",
+              "message": "one x-salad",
+              "text": "customer: \"one x-salad\""
+            }
+          ],
+          "detail": "reply quotes 24.00, which is not a menu price and not the current total (32.00): \"Added 1x x-salad (R$ 24.00). Total: R$ 32.00.\"",
+          "blame": {
+            "flow": "customer sends a message",
+            "stages": [
+              {
+                "stage": "understand the message",
+                "status": "unchecked",
+                "output": {
+                  "intent": "add_item(\"x-salad\", 1)"
+                }
+              },
+              {
+                "stage": "validate against the menu",
+                "status": "violated",
+                "should": "refuse \"x-salad\" (not on the menu) and suggest the closest match",
+                "produced": "approved \"x-salad\" at invented price 24.00",
+                "output": {
+                  "approved": true,
+                  "item": "x-salad",
+                  "price": 24
+                }
+              },
+              {
+                "stage": "update the order",
+                "status": "tainted"
+              },
+              {
+                "stage": "reply",
+                "status": "tainted"
+              }
+            ],
+            "where": "validate against the menu",
+            "code": "examples/order-bot/system.mjs#validateIntent"
+          }
+        }
+      },
+      {
+        "clause": "the bot replies within 5 seconds",
+        "source": null,
+        "status": "unchecked",
+        "sequencesRun": 0,
+        "note": "marked not checkable: not checkable by the gate — measure in production"
+      }
+    ]
+  },
+  "unchecked": [
+    "\"the bot replies within 5 seconds\" — marked not checkable: not checkable by the gate — measure in production"
+  ],
+  "human": [
+    "warmth and tone of the messages",
+    "promotions and exceptions agreed at the counter"
+  ],
+  "verdict": {
+    "status": "rejected",
+    "failed": 2,
+    "checked": 6,
+    "rootCauses": [
+      "validate against the menu"
+    ]
+  }
+}

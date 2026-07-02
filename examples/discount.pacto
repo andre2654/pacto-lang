@@ -1,0 +1,34 @@
+# Pacto — executable spec.
+# The human reads and approves THIS file; the code is a build artifact.
+# examples/rules/invariants compile to the gate WITHOUT AI (mechanical transformation).
+
+feature Discount {
+  entry applyDiscount(total: number) -> number
+
+  rule "10% discount above 100" {
+    forall total in 100.01 .. 10000.00
+    given  total > 100.00
+    ensure result == total * 0.90
+  }
+
+  rule "no discount up to 100 (inclusive)" {
+    forall total in 0.00 .. 100.00
+    ensure result == total
+  }
+
+  # exact boundaries — deterministic assertions
+  example applyDiscount(101.00) -> 90.90
+  example applyDiscount(100.00) -> 100.00
+  example applyDiscount(250.00) -> 225.00
+  example applyDiscount(0.00)   -> 0.00
+
+  invariant "result never exceeds the total" {
+    forall total in 0.00 .. 10000.00
+    ensure result <= total
+  }
+
+  invariant "discount never exceeds 10%" {
+    forall total in 0.00 .. 10000.00
+    ensure result >= total * 0.90 - 0.000001
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "pacto-lang",
+  "version": "0.1.0",
+  "description": "Executable spec language: humans write the contract, AI compiles it to code, a deterministic gate (no AI) validates",
+  "type": "module",
+  "bin": { "pacto": "bin/pacto.js" },
+  "scripts": { "test": "node --test 'tests/*.test.mjs'" },
+  "engines": { "node": ">=18" }
+}
