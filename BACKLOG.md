@@ -69,11 +69,10 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   <10 MB GitHub rendering budget noted in RECORDING.md.
   NOTE: any code/docs change now needs `git commit` — commit at the end of each
   iteration with a clear message (do NOT push without André's ok; local commits fine).
-- **[dev] `--json` on verify** — machine-readable output for CI (probably
-  almost exists already via report.json; the item is documenting it + exit codes
-  in the CI README).
-- **[dev] GitHub Action** — `pacto verify` as a PR check (slice 1: doc on how
-  to run it in CI with the exit code; slice 2: an actual action).
+- **[dev] GitHub Action** — `pacto verify` as a PR check. Slice 1 (how-to-run
+  doc with a paste-ready workflow) shipped 2026-07-02 in docs/ci.md; what
+  remains is slice 2: an actual reusable action (`uses: andre2654/pacto-action@v1`
+  style), which only makes sense after npm publish.
 
 ## Ideas (parking lot — the PO promotes them when it makes sense)
 
@@ -105,7 +104,16 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 - report paths: the report header prints contract/system/adapter as absolute
   paths (`/Users/you/...`) — printing them relative to the cwd would make
   reports, CI logs, and recordings cleaner (noticed while scripting
-  marketing/demo.tape; the widest report lines are exactly these).
+  marketing/demo.tape; the widest report lines are exactly these). Related
+  wrinkle found writing docs/ci.md: `replay` imports adapter/system from
+  meta's absolute paths, so a report.json downloaded from a CI runner does
+  not replay on a dev machine (paths point at the runner FS) — relative-to-
+  contract meta paths would make reports portable; docs/ci.md documents the
+  caveat honestly meanwhile.
+- `verify --strict` — exit nonzero on approved-with-warnings, for teams that
+  want UNCHECKED to block merges. Today docs/ci.md ships the jq recipe
+  (`test "$(jq -r .verdict.status …)" = approved`); a flag would be friendlier.
+  Only add if users ask — the recipe works.
 - demo writes its report files INTO the package directory
   (`node_modules/pacto-lang/examples/order-bot/` when npm-installed) — works
   (verified from a temp-dir install, the npx cache is writable too), but
@@ -143,6 +151,24 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — CI story shipped (the "`--json` on verify" Later item, resolved
+  as documentation exactly as the item suspected): `docs/ci.md` (new) — exit
+  codes table (verify only ever exits 0/1/2; 3 is AI-verbs-only, stated
+  explicitly), the report.json field guide (verdict/scenarios/invariants/
+  unchecked/human/meta) with jq one-liners, a complete paste-ready GitHub
+  Actions workflow (checkout → setup-node 22 → `npx pacto-lang verify` →
+  report artifacts on failure), the commit-your-props note (CI runs the full
+  gate with ZERO AI calls), a "failing on warnings" recipe (jq status check —
+  approved-with-warnings exits 0 by design), and the honest replay caveat
+  discovered while writing it: report meta paths are absolute, so a
+  CI-downloaded report.json does NOT replay locally — re-run verify (same
+  seed, same counterexamples) and replay the local report. README links the
+  doc under the exit-codes line. This also completes slice 1 of the GitHub
+  Action item (Later item updated — slice 2, a reusable marketplace action,
+  waits for npm publish). New ideas filed: `verify --strict`, report-path
+  portability wrinkle appended to the relative-paths idea. No engine code
+  touched; 84/84 tests, demo exit 0. Files: docs/ci.md (new), README.md,
+  BACKLOG.md.
 - 2026-07-02 — npm publish prep DONE (promoted from Later; publish itself
   stays André's call + credentials): `package.json` gained a `files`
   allowlist — tarball audited via `npm pack --dry-run` at **64.9 kB / 30

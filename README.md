@@ -53,6 +53,9 @@ counterexample verbosely, with per-step observer snapshots.
 
 `verify` writes `<contract>.report.md` and `<contract>.report.json`.
 Exit codes: 0 approved (warnings ok) · 1 rejected · 2 usage error · 3 AI backend error.
+The exit code plus the JSON report make `verify` a one-YAML-block PR check —
+[docs/ci.md](docs/ci.md) has the GitHub Actions workflow, the report fields,
+and the recipe for teams that want warnings to block the merge.
 The AI backend is `claude -p` by default; override with `PACTO_AI_CMD`.
 Note that `claude -p` is agentic — it has filesystem tools and will happily
 read your repo for context. Usually that helps; for an honest from-scratch
