@@ -3,11 +3,30 @@
   "version": "0.1.0",
   "description": "Executable spec language: humans write the contract, AI compiles it to code, a deterministic gate (no AI) validates",
   "type": "module",
+  "keywords": [
+    "spec",
+    "contract",
+    "verification",
+    "ai-codegen",
+    "testing",
+    "property-based-testing",
+    "llm",
+    "code-review"
+  ],
   "bin": {
     "pacto": "bin/pacto.js"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "examples/order-bot/",
+    "!examples/order-bot/*.report.json",
+    "!examples/order-bot/*.report.md",
+    "docs/SPEC-v3.md"
+  ],
   "scripts": {
-    "test": "node --test 'tests/*.test.mjs'"
+    "test": "node --test 'tests/*.test.mjs'",
+    "prepublishOnly": "npm test"
   },
   "engines": {
     "node": ">=18"
@@ -17,5 +36,8 @@
     "url": "git+https://github.com/andre2654/pacto-lang.git"
   },
   "homepage": "https://github.com/andre2654/pacto-lang#readme",
+  "bugs": {
+    "url": "https://github.com/andre2654/pacto-lang/issues"
+  },
   "license": "MIT"
 }

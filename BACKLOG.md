@@ -74,14 +74,6 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   in the CI README).
 - **[dev] GitHub Action** — `pacto verify` as a PR check (slice 1: doc on how
   to run it in CI with the exit code; slice 2: an actual action).
-- **[dev] npm publish prep** — added 2026-07-02 after the launch-checklist
-  item confirmed `pacto-lang` returns 404 on the npm registry: every asset's
-  CTA is `npx pacto-lang demo`, which FAILS for anyone who tries it today.
-  Agent slice: `package.json` `files` field audit, `npm pack --dry-run`
-  (tarball contents + size sanity — examples/ and marketing/ probably should
-  not ship), install the packed tarball in a temp dir and verify
-  `pacto demo` runs. The `npm publish` itself is André's call + credentials
-  (decision recorded in Done 2026-07-02, npm name entry).
 
 ## Ideas (parking lot — the PO promotes them when it makes sense)
 
@@ -114,6 +106,12 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   paths (`/Users/you/...`) — printing them relative to the cwd would make
   reports, CI logs, and recordings cleaner (noticed while scripting
   marketing/demo.tape; the widest report lines are exactly these).
+- demo writes its report files INTO the package directory
+  (`node_modules/pacto-lang/examples/order-bot/` when npm-installed) — works
+  (verified from a temp-dir install, the npx cache is writable too), but
+  writing to the user's cwd would be friendlier for npx users and would make
+  the post-demo `pacto replay` hint copy-pasteable from any directory. Pairs
+  with the relative-report-paths idea above.
 - site: once `marketing/demo.mp4`/`.webm` are rendered (see marketing/RECORDING.md),
   copy them into `site/` and uncomment the ready-made `<video>` block in
   `site/index.html` (the static excerpt below it stays as fallback).
@@ -145,6 +143,26 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — npm publish prep DONE (promoted from Later; publish itself
+  stays André's call + credentials): `package.json` gained a `files`
+  allowlist — tarball audited via `npm pack --dry-run` at **64.9 kB / 30
+  files** (bin/, src/, examples/order-bot/ minus the `*.report.*` artifacts,
+  docs/SPEC-v3.md; excluded: marketing/, site/, tests/, wallet/identified/v1
+  examples, BACKLOG). Key find: the checked-in order-bot reports embed
+  machine-local absolute paths (`/Users/saraiva/...`) — excluded from the
+  tarball via `!` patterns; demo regenerates them on first run, so the
+  post-demo `pacto replay` hint still works. Verified for real, not just
+  dry-run: packed tarball installed in a temp dir → from the installed copy,
+  `pacto demo` exit 0 (both expectations hold, replay hint prints the correct
+  node_modules path), `pacto replay …buggy.report.json 1` exit 0,
+  `pacto init` + `pacto verify` of the generated pair exit 0. Also:
+  `keywords` + `bugs` metadata for the npm page, `prepublishOnly: npm test`
+  guard (publish aborts if the suite is red), `*.tgz` gitignored, and the
+  launch-checklist npm gate updated to "prep DONE — publishing is literally
+  `npm publish`". New idea filed: demo writes reports into the package dir
+  when npm-installed; cwd would be friendlier. 84/84 tests, demo exit 0
+  (order-bot reports restored — timestamp-only churn). Files: package.json,
+  .gitignore, marketing/launch-checklist.md.
 - 2026-07-02 — Launch checklist shipped: `marketing/launch-checklist.md` — the
   consolidated posting-order + timing playbook. Asset inventory table; 4 hard
   gates (found the big one: **`pacto-lang` is 404 on npm** — every asset's CTA

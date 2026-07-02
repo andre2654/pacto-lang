@@ -31,6 +31,14 @@
       your credentials; once done, verify from a clean directory on a machine
       (or at least a temp dir) that has never run the repo:
       `cd $(mktemp -d) && npx pacto-lang@latest demo` → exit 0, verdict visible.
+      Prep is DONE (2026-07-02): `package.json` now has a `files` allowlist —
+      the tarball is 64.8 kB / 30 files (bin, src, examples/order-bot minus
+      report artifacts, SPEC-v3; no marketing/, site/, tests/, and no reports
+      with machine-local absolute paths). The packed tarball was installed in
+      a temp dir and, from the installed copy, `pacto demo` (exit 0, both
+      expectations hold), the demo's suggested `pacto replay … 1`, and
+      `pacto init` + `pacto verify` of the generated pair all passed.
+      Publishing is literally `npm publish` from the repo root.
 - [ ] **Blog post published with a canonical URL.** The blog is the long-form
       anchor; HN/Reddit/LinkedIn replies point to it when 280 chars aren't
       enough. Publish on your own blog first, then cross-post to dev.to with
