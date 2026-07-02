@@ -2,7 +2,7 @@
 
 > **How to use this file (André):**
 > 1. Pick ONE hook — it becomes the first line of the post, body follows right after.
-> 2. Replace `[REPO_URL]` with the real GitHub URL once the repo is published
+> 2. Replace `https://github.com/andre2654/pacto-lang` with the real GitHub URL once the repo is published
 >    (the "GitHub repo prep" item in BACKLOG.md → Later).
 > 3. The code block with the `<!-- unconfirmed -->` annotation is real output —
 >    it lives in `examples/identified/util3.contract.md`, line 72. Don't paraphrase it.
@@ -68,7 +68,7 @@ Watch it catch a planted bug in 30 seconds, no install:
 
 npx pacto-lang demo
 
-It's an MVP with honest limitations — the adapter is hand-written glue, and exploration finds bugs, it doesn't prove their absence. Repo: [REPO_URL]
+It's an MVP with honest limitations — the adapter is hand-written glue, and exploration finds bugs, it doesn't prove their absence. Repo: https://github.com/andre2654/pacto-lang
 
 If you try one thing: write a contract for YOUR system and tell me where the language pinches. That's the feedback I need most.
 
@@ -106,7 +106,7 @@ Veja ele pegar um bug plantado em 30 segundos, sem instalar nada:
 
 npx pacto-lang demo
 
-É um MVP com limitações honestas — o adapter é cola escrita à mão, e a exploração acha bugs, não prova a ausência deles. Repo: [REPO_URL]
+É um MVP com limitações honestas — o adapter é cola escrita à mão, e a exploração acha bugs, não prova a ausência deles. Repo: https://github.com/andre2654/pacto-lang
 
 Se for testar uma coisa só: escreva um contrato pro SEU sistema e me conta onde a linguagem aperta. Esse é o feedback que eu mais preciso.
 

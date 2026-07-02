@@ -69,7 +69,7 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   NOTE (2026-07-02): the directory ISN'T even a git repo yet — `git init` + a first
   commit are step zero of this item.
   NOTE (2026-07-02): once the repo URL exists, sweep `marketing/` AND `site/`
-  for the `[REPO_URL]` placeholder (currently in linkedin-launch.md,
+  for the `https://github.com/andre2654/pacto-lang` placeholder (currently in linkedin-launch.md,
   show-hn.md, and site/index.html — 2 links there) and replace it.
   NOTE (2026-07-02): once `marketing/demo.gif` is rendered (see
   marketing/RECORDING.md), embed it at the top of README.md.
@@ -110,7 +110,7 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   once there is a second domain example to offer.
 - `marketing/launch-checklist.md` — the posting-order + timing playbook across
   HN / LinkedIn / Reddit once all three assets exist (which asset first, what
-  cross-links to add, when the [REPO_URL] sweep must have happened).
+  cross-links to add, when the https://github.com/andre2654/pacto-lang sweep must have happened).
 - report paths: the report header prints contract/system/adapter as absolute
   paths (`/Users/you/...`) — printing them relative to the cwd would make
   reports, CI logs, and recordings cleaner (noticed while scripting
@@ -172,7 +172,7 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   counterexample) in a styled terminal window; 3-step "how the trust flips";
   quickstart (demo/init/identify) with copy buttons (clipboard API +
   execCommand fallback so file:// works); honest-limitations section;
-  confession hook in the maintainer's voice. GitHub links are `[REPO_URL]`
+  confession hook in the maintainer's voice. GitHub links are `https://github.com/andre2654/pacto-lang`
   (sweep note on GitHub repo prep updated to include site/). A commented
   `<video>` block sits ready for marketing/demo.mp4/.webm once André records
   (idea filed). Verified rendered at 1280px and 301px: no horizontal
@@ -199,7 +199,7 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   pinch" CTA), 6 prepared FAQ replies (vs Cucumber, vs PBT, adapter
   bottleneck, "trusting AI again" on translate, non-deterministic/LLM systems,
   why not tests — paste-when-asked, not preloaded), HN etiquette/timing notes
-  for André, and a pt-BR variant for TabNews. Repo link stays `[REPO_URL]`
+  for André, and a pt-BR variant for TabNews. Repo link stays `https://github.com/andre2654/pacto-lang`
   until GitHub prep lands (sweep note updated). No code touched; 80/80 tests,
   demo exit 0. Files: marketing/show-hn.md (new).
 - 2026-07-02 — LinkedIn launch post shipped: `marketing/linkedin-launch.md` (new
@@ -207,7 +207,7 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   review didn't survive"), full post bodies in both languages following the arc
   fear → real hash-annotation proof (util3.contract.md line 72, quoted verbatim)
   → thesis (trust the gate, not the AI) → `npx pacto-lang demo` + repo CTA.
-  Repo link is a `[REPO_URL]` placeholder until GitHub prep lands (note added to
+  Repo link is a `https://github.com/andre2654/pacto-lang` placeholder until GitHub prep lands (note added to
   that item). Usage notes for André at the top of the file. No code touched;
   80/80 tests, demo exit 0. Files: marketing/linkedin-launch.md (new).
 - 2026-07-02 — `pacto init` shipped: drops a starter `contract.md` + a heavily

@@ -4,7 +4,7 @@
 > 1. On HN, a Show HN submits the repo URL with the title — the text field is
 >    ignored when a URL is present. Post the **first comment** (below) yourself,
 >    immediately after submitting. That comment is where the story lives.
-> 2. Replace `[REPO_URL]` with the real GitHub URL once the repo is published
+> 2. Replace `https://github.com/andre2654/pacto-lang` with the real GitHub URL once the repo is published
 >    (the "GitHub repo prep" item in BACKLOG.md → Later). Do not post before that.
 > 3. The FAQ answers are NOT part of the first comment. They are prepared
 >    replies — paste each one only when someone actually asks. Adapt the first
@@ -30,7 +30,7 @@
 **Alt B (gate angle)**
 > Show HN: Pacto – A deterministic gate that decides if AI code honors the spec
 
-URL: `[REPO_URL]`
+URL: `https://github.com/andre2654/pacto-lang`
 
 ---
 
@@ -201,4 +201,4 @@ implementação com bug plantado, localiza a etapa exata e aprova a corrigida.
 Mesma seed, mesmo veredito, sempre.
 
 Se for testar uma coisa só: escreva um contrato pro SEU sistema e me conta
-onde a linguagem aperta. Repo: `[REPO_URL]`
+onde a linguagem aperta. Repo: `https://github.com/andre2654/pacto-lang`
