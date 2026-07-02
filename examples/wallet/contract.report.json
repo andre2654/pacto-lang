@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "contract": "/Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.md",
+    "systemPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/wallet/system.mjs",
+    "adapterPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/wallet/adapter.mjs",
+    "propsPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.props.mjs",
+    "seed": 12648430,
+    "sequences": 300,
+    "timestamp": "2026-07-02T15:32:13.943Z"
+  },
+  "scenarios": [
+    {
+      "name": "deposits, then a withdrawal",
+      "status": "pass",
+      "steps": [
+        {
+          "text": "client: \"deposit 40.00 (req a1)\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "balance: 40.00",
+              "kind": "equals",
+              "status": "pass",
+              "expected": 40,
+              "actual": 40
+            },
+            {
+              "src": "status: active",
+              "kind": "equals",
+              "status": "pass",
+              "expected": "active",
+              "actual": "active"
+            }
+          ]
+        },
+        {
+          "text": "client: \"deposit 12.50 (req a2)\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "balance: 52.50",
+              "kind": "equals",
+              "status": "pass",
+              "expected": 52.5,
+              "actual": 52.5
+            }
+          ]
+        },
+        {
+          "text": "client: \"withdraw 20.00 (req a3)\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "balance: 32.50",
+              "kind": "equals",
+              "status": "pass",
+              "expected": 32.5,
+              "actual": 32.5
+            },
+            {
+              "src": "reply mentions \"32.50\"",
+              "kind": "mentions",
+              "status": "pass",
+              "expected": "32.50",
+              "actual": "Withdrew 20.00 (req a3). Balance: 32.50."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "overdraft refused",
+      "status": "pass",
+      "steps": [
+        {
+          "text": "given a balance of 30.00",
+          "kind": "given",
+          "status": "pass",
+          "observations": []
+        },
+        {
+          "text": "client: \"withdraw 45.00 (req w1)\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "balance unchanged",
+              "kind": "unchanged",
+              "status": "pass",
+              "expected": 30,
+              "actual": 30
+            },
+            {
+              "src": "reply mentions \"insufficient funds\"",
+              "kind": "mentions",
+              "status": "pass",
+              "expected": "insufficient funds",
+              "actual": "Refused: insufficient funds — the balance is 30.00. Balance: 30.00."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "replayed request id",
+      "status": "pass",
+      "steps": [
+        {
+          "text": "client: \"deposit 40.00 (req a1)\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "balance: 40.00",
+              "kind": "equals",
+              "status": "pass",
+              "expected": 40,
+              "actual": 40
+            }
+          ]
+        },
+        {
+          "text": "client: \"deposit 40.00 (req a1)\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "balance unchanged",
+              "kind": "unchanged",
+              "status": "pass",
+              "expected": 40,
+              "actual": 40
+            },
+            {
+              "src": "reply mentions \"duplicate\"",
+              "kind": "mentions",
+              "status": "pass",
+              "expected": "duplicate",
+              "actual": "Refused: duplicate request \"a1\" — already applied. Balance: 40.00."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "frozen wallet",
+      "status": "pass",
+      "steps": [
+        {
+          "text": "given a balance of 30.00",
+          "kind": "given",
+          "status": "pass",
+          "observations": []
+        },
+        {
+          "text": "compliance: \"freeze the wallet\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "status: frozen",
+              "kind": "equals",
+              "status": "pass",
+              "expected": "frozen",
+              "actual": "frozen"
+            }
+          ]
+        },
+        {
+          "text": "client: \"deposit 10.00 (req d9)\"",
+          "kind": "message",
+          "status": "pass",
+          "observations": [
+            {
+              "src": "balance unchanged",
+              "kind": "unchanged",
+              "status": "pass",
+              "expected": 30,
+              "actual": 30
+            },
+            {
+              "src": "reply mentions \"frozen\"",
+              "kind": "mentions",
+              "status": "pass",
+              "expected": "frozen",
+              "actual": "Refused: the wallet is frozen. Balance: 30.00."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exploration": {
+    "sequences": 300,
+    "totalActions": 1985,
+    "invariants": [
+      {
+        "clause": "the balance is never negative",
+        "source": "state.balance >= 0 after every action",
+        "status": "pass",
+        "sequencesRun": 300
+      },
+      {
+        "clause": "the balance is always the exact sum of the ledger entries",
+        "source": "state.balance == sum(entry.amount) over state.ledger",
+        "status": "pass",
+        "sequencesRun": 300
+      },
+      {
+        "clause": "a request id is applied at most once, no matter how often it is replayed",
+        "source": "no request id appears twice in state.ledger",
+        "status": "pass",
+        "sequencesRun": 300
+      },
+      {
+        "clause": "once frozen, the balance never changes",
+        "source": "status == frozen implies the balance is frozen for all later actions",
+        "status": "pass",
+        "sequencesRun": 300
+      },
+      {
+        "clause": "a request is authorized in under 200 ms",
+        "source": null,
+        "status": "unchecked",
+        "sequencesRun": 0,
+        "note": "marked not checkable: not checkable by the gate — measure in production"
+      }
+    ]
+  },
+  "unchecked": [
+    "\"a request is authorized in under 200 ms\" — marked not checkable: not checkable by the gate — measure in production"
+  ],
+  "human": [
+    "which compliance events justify a freeze",
+    "fees, limits, and currency handling beyond this MVP"
+  ],
+  "verdict": {
+    "status": "approved-with-warnings",
+    "failed": 0,
+    "checked": 8,
+    "rootCauses": []
+  }
+}

@@ -69,10 +69,11 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
   <10 MB GitHub rendering budget noted in RECORDING.md.
   NOTE: any code/docs change now needs `git commit` — commit at the end of each
   iteration with a clear message (do NOT push without André's ok; local commits fine).
-- **[dev] Second domain example** — a contract for something non-bot (e.g. an
-  e-commerce cart or a balance API) proving the language generalizes.
 - **[copy] Reddit posts** — `marketing/reddit.md`: r/programming (technical
   angle) and r/ExperiencedDevs ("nobody reads the AI PRs" angle).
+  NOTE (2026-07-02): the wallet example's minimized counterexample (deposit
+  r4 → withdraw r4, double-applied retry) is prime material — idempotency
+  bugs resonate hard with backend devs.
 - **[dev] `--json` on verify** — machine-readable output for CI (probably
   almost exists already via report.json; the item is documenting it + exit codes
   in the CI README).
@@ -103,7 +104,11 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 - README: link `examples/identified/` on the `identify` verb's line as
   proof it works on real code.
 - `init`: `--force` to overwrite, and/or named templates (`--example order-bot`)
-  once there is a second domain example to offer.
+  — UNBLOCKED 2026-07-02: examples/wallet exists, so `--example wallet|order-bot`
+  now has two domains to offer.
+- site: the landing page never claims the language generalizes — a one-liner
+  under the quickstart ("also verified: a payments-style wallet API,
+  examples/wallet") once André wants to touch site/index.html again.
 - `marketing/launch-checklist.md` — the posting-order + timing playbook across
   HN / LinkedIn / Reddit once all three assets exist (which asset first, what
   cross-links to add, when the https://github.com/andre2654/pacto-lang sweep must have happened).
@@ -142,6 +147,22 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Second domain example shipped: `examples/wallet/` — a
+  payments-style balance API (deposits/withdrawals, idempotent request ids,
+  compliance freeze, ledger = source of truth) proving the language is not
+  bot-shaped: same 9 words, different actors (client/compliance), API-style
+  messages. Planted bug = the classic AI-codegen one: `authorize` forgets the
+  duplicate-request check, so a replayed request applies twice. The gate is
+  precise about it: scenario "replayed request id" fails with WHERE :
+  authorize, the explorer minimizes a 2-step counterexample (deposit r4 →
+  withdraw r4 — a small id pool makes replays collide naturally), and the
+  ledger-sum invariant stays GREEN in the buggy run — the gate blames the
+  bug, not a symptom. Buggy reports preserved as contract.buggy.report.*
+  (`pacto replay …buggy.report.json 1` verified: violation reproduces).
+  README links the example under "The contract language". 84/84 tests (2 new),
+  demo exit 0. Files: examples/wallet/* (contract.md, system.mjs,
+  system-buggy.mjs, adapter.mjs, props.mjs, contract.props.mjs, README.md,
+  reports), tests/wallet.test.mjs (new), README.md.
 - 2026-07-02 — Repo is LIVE and PUBLIC: https://github.com/andre2654/pacto-lang.
   `git init` + first commit (66 files), MIT LICENSE, repo description, 8 topics,
   [REPO_URL] placeholder sweep across marketing/ + site/ + this file,

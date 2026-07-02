@@ -98,6 +98,11 @@ checkable observation; everything else is free prose. See
 canonical example. The system is driven through a small hand-written adapter
 (`create/setup/act`, observers, trace, explorer actions — SPEC §3).
 
+The language is not bot-shaped: [`examples/wallet/`](examples/wallet/) puts
+the same 9 words on a payments-style balance API — idempotent request ids, a
+compliance freeze, the ledger as the source of truth — and the gate catches
+the classic double-applied-retry bug with a minimized 2-step counterexample.
+
 ## Honest MVP limitations
 
 - The adapter is hand-written glue — one per system. No adapter, no gate.
