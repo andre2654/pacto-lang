@@ -36,7 +36,7 @@ Fields you would script against:
 | `exploration.invariants[]` | per-Always-clause `clause`, `status` (`pass`/`fail`/`unchecked`), and on failure a minimized `counterexample` with `steps` and an `id` for `pacto replay` |
 | `unchecked[]` | everything the gate could not check, spelled out |
 | `human[]` | clauses the contract explicitly delegates to humans |
-| `meta` | `seed`, `sequences`, `timestamp`, and absolute contract/system/adapter/props paths (absolute so `pacto replay` works from any directory on the machine that ran verify) |
+| `meta` | `seed`, `sequences`, `timestamp`, and the contract/system/adapter/props paths — stored relative to the report's directory when everything sits at or below it (the usual repo layout), absolute otherwise; `pacto replay` resolves them against the report's directory either way |
 
 Some `jq` one-liners:
 
@@ -110,8 +110,13 @@ report on your machine. Then step through a counterexample verbosely:
 pacto replay contract.report.json 1   # id from the report
 ```
 
-One honest caveat: `replay` rebuilds the system from the absolute paths in
-the report's `meta`, so a `report.json` **downloaded from the CI runner**
-will not replay on your laptop — its paths point at the runner's filesystem.
-The uploaded artifact is for reading the evidence; to replay, re-run `verify`
-locally and replay the report it writes.
+Portability note: `replay` rebuilds the system from the paths in the
+report's `meta`, resolved **against the report's own directory**. When CI
+runs `verify` with the contract, system, adapter and props at or below the
+report's directory (the workflow above qualifies), those paths are stored
+relative — so a `report.json` downloaded from the runner replays on your
+laptop: drop it where verify would have written it (next to the contract,
+same commit) and run `pacto replay` on it. A path that had to stay absolute
+(a file outside the report's directory tree) points at the runner's
+filesystem and will not resolve locally — re-run `verify` on the same commit
+(same seed, same counterexamples) and replay the local report instead.

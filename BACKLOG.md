@@ -101,20 +101,18 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 - blog: once André publishes blog-code-review-is-dead.md, record the canonical
   URL in marketing/launch-checklist.md and consider linking it from the site
   footer ("the full story") and the Show HN FAQ replies.
-- report paths: the report HEADER prints contract/system/adapter as absolute
-  paths (`/Users/you/...`) — printing them relative to the cwd would make
-  reports, CI logs, and recordings cleaner (noticed while scripting
-  marketing/demo.tape; the widest report lines are exactly these). The
-  "reproduce:" line was fixed 2026-07-02 (it now prints the path the CLI
-  actually wrote, cwd-relative); the header lines remain. Related wrinkle
-  found writing docs/ci.md: `replay` imports adapter/system from meta's
-  absolute paths, so a report.json downloaded from a CI runner does not
-  replay on a dev machine (paths point at the runner FS) — relative-to-
-  contract meta paths would make reports portable; docs/ci.md documents the
-  caveat honestly meanwhile. Also: the checked-in examples/order-bot and
-  examples/wallet reports embed machine-local absolute paths and (since the
-  demo-to-cwd change) are no longer refreshed by demo runs — regenerate them
-  once when this lands.
+- v1 legacy artifact `examples/discount.gate.mjs` is tracked in git and embeds
+  a machine-local `file:///Users/saraiva/...` import (it is a generated gate —
+  `pacto gen` rewrites it on every v1 verify). Options: untrack + gitignore
+  `*.gate.mjs` (it regenerates), or make v1's generateGate emit a
+  relative-to-gate import. Found during the 2026-07-02 report-paths sweep —
+  the only machine-local path left in the public repo.
+- the checked-in `contract.buggy.report.md` files carry a reproduce line that
+  points at `contract.report.json` (truthful when generated, stale after the
+  copy-to-.buggy rename; the README of each example gives the right command).
+  Cosmetic. Cleanest fix: expose the demo's `reportBase` plumbing as a
+  `verify --report-base <base>` flag so buggy reports are generated under
+  their final name.
 - `verify --strict` — exit nonzero on approved-with-warnings, for teams that
   want UNCHECKED to block merges. Today docs/ci.md ships the jq recipe
   (`test "$(jq -r .verdict.status …)" = approved`); a flag would be friendlier.
@@ -150,6 +148,34 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Report paths made portable and machine-agnostic (promoted from
+  Ideas: "report paths" — Now empty, both Later items blocked on André):
+  report artifacts now store contract/system/adapter/props paths RELATIVE to
+  the report's own directory whenever everything sits at or below it (the
+  usual repo layout); a path that would climb out (`../…`, e.g. the npx cache
+  when demo runs from an unrelated cwd) stays absolute so the report remains
+  self-contained. `pacto replay` resolves meta paths against the report's
+  directory (not the cwd), which handles both forms from any cwd AND makes
+  CI-downloaded report.json files replayable on a dev checkout (docs/ci.md
+  caveat rewritten as a portability note). The relativization lives in the
+  CLI at write time (bin/pacto.js runVerifyV3); verifyContract still returns
+  absolute meta at the API level — SPEC §7 field names untouched (additive
+  per guardrails). Checked-in examples/order-bot + examples/wallet reports
+  regenerated: header now reads `contract : contract.md` instead of
+  `/Users/saraiva/...` — the public repo no longer leaks machine-local paths
+  in report artifacts (grep-verified; only leftover filed as a new idea:
+  the v1 legacy examples/discount.gate.mjs). Replay of both regenerated
+  buggy reports verified: violation reproduces from the repo root AND from
+  an unrelated cwd. RECORDING.md "paths in the recording" note updated (the
+  demo header is now repo-relative when rendered from a clone — the
+  clone-to-a-short-path advice is obsolete). 87/87 tests (2 new in
+  tests/report-paths.test.mjs: relative meta + replay-from-elsewhere;
+  climb-out fallback stays absolute), demo exit 0. New ideas filed:
+  discount.gate.mjs machine path, `verify --report-base` for truthful buggy
+  reproduce lines. Files: bin/pacto.js, src/verify3.js (comment),
+  src/report3.js (comment), tests/report-paths.test.mjs (new),
+  tests/demo.test.mjs (comment), docs/ci.md, marketing/RECORDING.md,
+  examples/{order-bot,wallet}/contract*.report.* (regenerated).
 - 2026-07-02 — Demo reports now land in the CALLER'S cwd (promoted from Ideas:
   "demo writes into the package directory" — Now was empty and both Later
   items wait on André, so the PO took the highest-leverage idea for the

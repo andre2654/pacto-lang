@@ -1,11 +1,11 @@
-# PACTO REPORT — /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.md
+# PACTO REPORT — contract.md
 
 ```
-contract : /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.md
-system   : /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/system-buggy.mjs
-adapter  : /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/adapter.mjs
-props    : /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.props.mjs
-run      : 2026-07-02T15:31:58.962Z · seed 0xC0FFEE · 300 sequences · reproducible
+contract : contract.md
+system   : system-buggy.mjs
+adapter  : adapter.mjs
+props    : contract.props.mjs
+run      : 2026-07-02T20:01:36.138Z · seed 0xC0FFEE · 300 sequences · reproducible
 ```
 
 ## SCENARIOS — exact traces, executed against the real system
@@ -47,7 +47,7 @@ CODE  : examples/wallet/system.mjs#authorize (compilation provenance)
         2. client: "withdraw 4.25 (req r4)"
       detail: request id "r4" was applied more than once (ledger: r4:+6.75 r4:-4.25)
       root cause: stage "authorize"
-      reproduce: pacto replay /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.report.json 1
+      reproduce: pacto replay examples/wallet/contract.report.json 1
 
 ✅ "once frozen, the balance never changes" · 300 sequences, 0 failures
       AI translation (audit me): status == frozen implies the balance is frozen for all later actions

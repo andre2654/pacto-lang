@@ -185,6 +185,20 @@ async function runVerifyV3(contractPath, { adapter, system, props, seed, sequenc
   const base = reportBase ?? contractPath.replace(/\.md$/i, '');
   const mdPath = `${base}.report.md`;
   const jsonPath = `${base}.report.json`;
+  // Report artifacts store contract/system/adapter/props paths relative to the
+  // report's own directory when everything sits at or below it (the common
+  // repo layout): header lines stay narrow, checked-in reports carry no
+  // machine-local prefixes, and a report.json travels across checkouts —
+  // `pacto replay` resolves meta paths against the report's directory. A path
+  // that would climb out (`../…`, e.g. the npx cache when `demo` runs from an
+  // unrelated cwd) stays absolute so the report remains self-contained.
+  const reportDir = path.dirname(path.resolve(jsonPath));
+  for (const key of ['contract', 'systemPath', 'adapterPath', 'propsPath']) {
+    const p = result.meta[key];
+    if (p == null) continue;
+    const rel = path.relative(reportDir, p);
+    if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) result.meta[key] = rel;
+  }
   const report = renderReport(result, { reportJsonPath: jsonPath });
   console.log(report.text);
   fs.writeFileSync(mdPath, report.md);
@@ -295,11 +309,17 @@ async function cmdReplay(reportPath, idArg) {
   const meta = data.meta || {};
   if (!meta.adapterPath) throw usageError(`report ${reportPath} has no meta.adapterPath — cannot rebuild the system`);
 
-  const adapter = await import(pathToFileURL(path.resolve(meta.adapterPath)).href);
+  // Meta paths are stored relative to the report's directory when the layout
+  // allows (portable reports), absolute otherwise (self-contained fallback).
+  // Resolving against the report's directory handles both, from any cwd.
+  const reportDir = path.dirname(path.resolve(reportPath));
+  const resolveMeta = (p) => path.resolve(reportDir, p);
+
+  const adapter = await import(pathToFileURL(resolveMeta(meta.adapterPath)).href);
   let checker = null;
   if (meta.propsPath) {
     try {
-      const props = await import(pathToFileURL(path.resolve(meta.propsPath)).href);
+      const props = await import(pathToFileURL(resolveMeta(meta.propsPath)).href);
       const translation = (props.invariants || []).find((p) => p.clause === inv.clause);
       if (translation) checker = translation.create({ adapter });
     } catch (e) {
@@ -313,7 +333,7 @@ async function cmdReplay(reportPath, idArg) {
   console.log(`detail : ${cx.detail}`);
   console.log('');
 
-  const sys = await adapter.create({ systemPath: meta.systemPath ? path.resolve(meta.systemPath) : null });
+  const sys = await adapter.create({ systemPath: meta.systemPath ? resolveMeta(meta.systemPath) : null });
   let reproduced = false;
   for (let i = 0; i < cx.steps.length; i++) {
     const step = cx.steps[i];

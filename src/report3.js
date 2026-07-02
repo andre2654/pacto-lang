@@ -6,8 +6,8 @@
 // `reportJsonPath` (optional, additive) is where the caller actually writes
 // the machine-readable report — the "reproduce: pacto replay …" line uses it
 // so the printed command is copy-pasteable from the caller's cwd. Without it
-// the path is derived from meta.contract (absolute), which still works but
-// reads worse.
+// the path is derived from meta.contract (as stored in the result), which
+// still works but may read worse.
 // `md` mirrors the approved mockup examples/order-bot.report.md — same
 // sections, same voice. `text` is the same content with markdown decoration
 // stripped (for terminals). `verdict` is the one-line aggregate.

@@ -50,8 +50,10 @@ test('CLI: pacto demo writes reports to the cwd and the replay hint works from t
   );
 
   // The hint is honest: replaying the preserved buggy report from the same
-  // cwd reproduces the planted violation (meta paths are absolute, so the
-  // adapter/system resolve even though the report lives in a temp dir).
+  // cwd reproduces the planted violation. The package files climb out of
+  // this temp cwd, so meta paths stay ABSOLUTE (the self-contained fallback)
+  // and the adapter/system resolve even though the report lives in a temp
+  // dir — this is the fallback half of tests/report-paths.test.mjs.
   const replay = spawnSync(
     process.execPath,
     [BIN, 'replay', 'order-bot.buggy.report.json', '1'],

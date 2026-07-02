@@ -1,11 +1,11 @@
-# PACTO REPORT — /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.md
+# PACTO REPORT — contract.md
 
 ```
-contract : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.md
-system   : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/system.mjs
-adapter  : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/adapter.mjs
-props    : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.props.mjs
-run      : 2026-07-02T15:22:40.075Z · seed 0xC0FFEE · 300 sequences · reproducible
+contract : contract.md
+system   : system.mjs
+adapter  : adapter.mjs
+props    : contract.props.mjs
+run      : 2026-07-02T20:01:36.031Z · seed 0xC0FFEE · 300 sequences · reproducible
 ```
 
 ## SCENARIOS — exact traces, executed against the real system

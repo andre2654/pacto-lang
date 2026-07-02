@@ -129,9 +129,11 @@ export async function verifyContract({
 
   return {
     meta: {
-      // Absolute paths: the report JSON must be self-contained so that
-      // `pacto replay <report> <id>` reproduces the counterexample from any
-      // working directory, not only the one verify ran in (SPEC §9).
+      // Absolute paths at the API level — this function cannot know where a
+      // report might be written. The CLI relativizes these to the report's
+      // directory at write time when the layout allows (see runVerifyV3), and
+      // `pacto replay` resolves meta paths against the report's directory —
+      // so either form reproduces from any working directory (SPEC §9).
       contract: resolve(String(contractPath)),
       systemPath: systemPath == null ? null : resolve(String(systemPath)),
       adapterPath: resolve(String(adapterPath)),

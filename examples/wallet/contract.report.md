@@ -1,11 +1,11 @@
-# PACTO REPORT — /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.md
+# PACTO REPORT — contract.md
 
 ```
-contract : /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.md
-system   : /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/system.mjs
-adapter  : /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/adapter.mjs
-props    : /Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.props.mjs
-run      : 2026-07-02T15:32:13.943Z · seed 0xC0FFEE · 300 sequences · reproducible
+contract : contract.md
+system   : system.mjs
+adapter  : adapter.mjs
+props    : contract.props.mjs
+run      : 2026-07-02T20:01:36.251Z · seed 0xC0FFEE · 300 sequences · reproducible
 ```
 
 ## SCENARIOS — exact traces, executed against the real system

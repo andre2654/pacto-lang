@@ -1,12 +1,12 @@
 {
   "meta": {
-    "contract": "/Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.md",
-    "systemPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/wallet/system-buggy.mjs",
-    "adapterPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/wallet/adapter.mjs",
-    "propsPath": "/Users/saraiva/Documents/Andromeda/pacto/examples/wallet/contract.props.mjs",
+    "contract": "contract.md",
+    "systemPath": "system-buggy.mjs",
+    "adapterPath": "adapter.mjs",
+    "propsPath": "contract.props.mjs",
     "seed": 12648430,
     "sequences": 300,
-    "timestamp": "2026-07-02T15:31:58.962Z"
+    "timestamp": "2026-07-02T20:01:36.138Z"
   },
   "scenarios": [
     {

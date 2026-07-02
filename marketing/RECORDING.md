@@ -41,9 +41,10 @@ The gif is for the GitHub README; mp4/webm are for the landing page
 
 ## 4. Notes
 
-- **Paths in the recording.** The report header prints absolute paths
-  (`contract : /Users/you/...`). Harmless, but for a cleaner look clone the
-  repo to a short path (e.g. `~/pacto`) before rendering.
+- **Paths in the recording.** Rendered from the repo root, the report header
+  prints repo-relative paths (`contract : examples/order-bot/contract.md`) —
+  nothing to clean up. Absolute paths would only appear if the tape were run
+  from a directory unrelated to the repo, so render from the repo root.
 - **Why the visible command is `pacto demo`.** A hidden step sources
   `marketing/demo-pace.sh`, which defines a `pacto` function wrapping
   `node bin/pacto.js` with line-by-line pacing (the raw demo prints in <1s).

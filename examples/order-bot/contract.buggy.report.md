@@ -1,11 +1,11 @@
-# PACTO REPORT — /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.md
+# PACTO REPORT — contract.md
 
 ```
-contract : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.md
-system   : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/system-buggy.mjs
-adapter  : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/adapter.mjs
-props    : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.props.mjs
-run      : 2026-07-02T15:22:40.054Z · seed 0xC0FFEE · 300 sequences · reproducible
+contract : contract.md
+system   : system-buggy.mjs
+adapter  : adapter.mjs
+props    : contract.props.mjs
+run      : 2026-07-02T20:01:35.921Z · seed 0xC0FFEE · 300 sequences · reproducible
 ```
 
 ## SCENARIOS — exact traces, executed against the real system
@@ -45,7 +45,7 @@ CODE  : examples/order-bot/system.mjs#validateIntent (compilation provenance)
         2. customer: "one x-salad"
       detail: reply quotes 24.00, which is not a menu price and not the current total (32.00): "Added 1x x-salad (R$ 24.00). Total: R$ 32.00."
       root cause: stage "validate against the menu"
-      reproduce: pacto replay /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.report.json 1
+      reproduce: pacto replay examples/order-bot/contract.report.json 1
 
 ⚠️ "the bot replies within 5 seconds" — unchecked: marked not checkable: not checkable by the gate — measure in production
 
