@@ -1,5 +1,7 @@
 # Pacto
 
+> Em português: [README.pt-BR.md](README.pt-BR.md)
+
 **An executable spec language for the AI-codegen era.** The human writes and
 approves a Markdown contract; AI compiles the contract into code; a mechanical
 gate (no AI) decides whether the code honors the contract. You never trust the

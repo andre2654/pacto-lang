@@ -81,8 +81,9 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 - `pacto watch` — re-verify on save.
 - Generic HTTP adapter (baseURL + action mapping).
 - Web playground (parser runs in the browser, contract → gate live).
-- pt-BR translation of the README (`README.pt-BR.md`).
 - "verified by pacto" badge for adopters' READMEs.
+- README.pt-BR.md is a dated snapshot (header says so) — when README.md
+  changes materially, mirror the change and bump the date in the header.
 - `identify`: detect modules whose dominant exports return non-JSON values
   (generators, functions, Sets) and suggest system-mode instead of
   producing tables doomed to unconfirmed (seen in src/contract.js, which
@@ -148,6 +149,19 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — pt-BR README shipped (promoted from Ideas — Now empty, both
+  Later items blocked on André): `README.pt-BR.md` (new), a full human-voice
+  translation of README.md (not machine-literal), with a dated
+  "translation of / English wins" header, commands, reserved words and the
+  report excerpt kept verbatim in English (it is the tool's real output —
+  a lead-in note says so), and all relative links verified to exist
+  (docs/ci.md, docs/build-run-log.md, SPEC, examples, CONTRIBUTING.md).
+  README.md gained a one-line "Em português" pointer at the top. Launch
+  rationale: the checklist has three BR channels (LinkedIn pt-BR, TabNews,
+  r/brdev) on days 1-3 all pointing at the repo — BR devs clicking through
+  no longer land on an EN-only wall. New idea filed: the translation is a
+  dated snapshot, mirror material README changes. No code touched; 87/87
+  tests, demo exit 0. Files: README.pt-BR.md (new), README.md.
 - 2026-07-02 — Report paths made portable and machine-agnostic (promoted from
   Ideas: "report paths" — Now empty, both Later items blocked on André):
   report artifacts now store contract/system/adapter/props paths RELATIVE to
