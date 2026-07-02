@@ -72,13 +72,15 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 - **[dev] `--json` on verify** — machine-readable output for CI (probably
   almost exists already via report.json; the item is documenting it + exit codes
   in the CI README).
-- **[copy] Long-form technical blog post** — "Why code review is dead" /
-  the v1→v3 story with the real bugs the gate caught (material from this session).
-  NOTE (2026-07-02): docs/build-run-log.md is prime material — the AI compiler
-  read the reference solution when left unsandboxed ("it cheated; the gate
-  didn't care — the benchmark did"), plus a real ESM-cache bug the run exposed.
 - **[dev] GitHub Action** — `pacto verify` as a PR check (slice 1: doc on how
   to run it in CI with the exit code; slice 2: an actual action).
+- **[copy] `marketing/launch-checklist.md`** — promoted from Ideas 2026-07-02:
+  every written asset now exists (show-hn.md, reddit.md, linkedin-launch.md,
+  blog-code-review-is-dead.md, site/). The posting-order + timing playbook
+  across HN / LinkedIn / Reddit / blog: which asset first, what cross-links to
+  add (the blog is the long-form anchor the others point to), rendered media
+  (demo.gif/mp4) referenced as optional-but-recommended since it's still
+  blocked on André.
 
 ## Ideas (parking lot — the PO promotes them when it makes sense)
 
@@ -104,9 +106,9 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 - site: the landing page never claims the language generalizes — a one-liner
   under the quickstart ("also verified: a payments-style wallet API,
   examples/wallet") once André wants to touch site/index.html again.
-- `marketing/launch-checklist.md` — the posting-order + timing playbook across
-  HN / LinkedIn / Reddit once all three assets exist (which asset first, what
-  cross-links to add, when the https://github.com/andre2654/pacto-lang sweep must have happened).
+- blog: once André publishes blog-code-review-is-dead.md, record the canonical
+  URL in marketing/launch-checklist.md and consider linking it from the site
+  footer ("the full story") and the Show HN FAQ replies.
 - report paths: the report header prints contract/system/adapter as absolute
   paths (`/Users/you/...`) — printing them relative to the cwd would make
   reports, CI logs, and recordings cleaner (noticed while scripting
@@ -142,6 +144,23 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Long-form launch blog post shipped:
+  `marketing/blog-code-review-is-dead.md` — the ~1,500-word anchor asset the
+  short posts (HN, Reddit, LinkedIn) can link to. Arc: rubber-stamp confession
+  → why review died (volume broke the reading-as-proxy) → v1 boundary bug
+  (`>=`) → the four real v3 bugs from this session: X-Bacon closest-match
+  guessed identically by two independent Claudes, the ESM-cache loop bug that
+  rejected a correct fix twice ("determinism is what makes failure forensics
+  possible"), the unsandboxed run where the AI read the reference solution
+  ("benchmarks lie; executed verdicts don't"), and the hashStr("A")
+  unconfirmed annotation — plus the wallet replay bug as the planted-on-purpose
+  closer ("blames the cause, not a symptom"). Every quote verbatim from repo
+  artifacts (docs/build-run-log.md, examples/identified/util3.contract.md:72,
+  examples/wallet/contract.buggy.report.md). EN + full pt-BR variant, 3 title
+  options, publishing notes for André (publish before Show HN, canonical URL,
+  dev.to cross-post). PO move: launch-checklist promoted Ideas → Later (all
+  written assets now exist). No code touched; 84/84 tests, demo exit 0.
+  Files: marketing/blog-code-review-is-dead.md (new).
 - 2026-07-02 — Reddit posts shipped: `marketing/reddit.md` — three targets,
   three games: r/programming (text post telling the clean-room "the AI cheated"
   story + the identify hash annotation, honest-limitations block),
