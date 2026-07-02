@@ -1,15 +1,20 @@
 // src/report3.js — Pacto v3 report renderer (module D, SPEC §8).
 //
-//   renderReport(result) -> { text, md, verdict }
+//   renderReport(result[, { reportJsonPath }]) -> { text, md, verdict }
 //
 // `result` is the Result JSON produced by the runner/explorer (SPEC §7).
+// `reportJsonPath` (optional, additive) is where the caller actually writes
+// the machine-readable report — the "reproduce: pacto replay …" line uses it
+// so the printed command is copy-pasteable from the caller's cwd. Without it
+// the path is derived from meta.contract (absolute), which still works but
+// reads worse.
 // `md` mirrors the approved mockup examples/order-bot.report.md — same
 // sections, same voice. `text` is the same content with markdown decoration
 // stripped (for terminals). `verdict` is the one-line aggregate.
 
 import { fmtVal } from './util3.js';
 
-export function renderReport(result) {
+export function renderReport(result, opts = {}) {
   if (!result || typeof result !== 'object' || Array.isArray(result)) {
     throw new Error(
       `renderReport: expected the result object from the runner (SPEC §7), got ${result === null ? 'null' : Array.isArray(result) ? 'an array' : typeof result}`
@@ -88,7 +93,7 @@ export function renderReport(result) {
           if (cx.detail) L.push(`      detail: ${cx.detail}`);
           if (cx.blame && cx.blame.where) L.push(`      root cause: stage "${cx.blame.where}"`);
           else if (cx.blame) L.push('      root cause: unknown — all stage checks passed; consider adding stage checks');
-          L.push(`      reproduce: pacto replay ${reportJsonPath(meta)} ${cx.id}`);
+          L.push(`      reproduce: pacto replay ${opts.reportJsonPath || reportJsonPath(meta)} ${cx.id}`);
         }
       } else {
         L.push(`⚠️ "${inv.clause}" — unchecked: ${inv.note || 'no translation — run: pacto translate'}`);

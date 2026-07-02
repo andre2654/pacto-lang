@@ -2,3 +2,8 @@ node_modules/
 .DS_Store
 *.log
 *.tgz
+# `pacto demo` writes its reports to the caller's cwd — from the repo root that's here
+/order-bot.report.md
+/order-bot.report.json
+/order-bot.buggy.report.md
+/order-bot.buggy.report.json

@@ -101,25 +101,24 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 - blog: once André publishes blog-code-review-is-dead.md, record the canonical
   URL in marketing/launch-checklist.md and consider linking it from the site
   footer ("the full story") and the Show HN FAQ replies.
-- report paths: the report header prints contract/system/adapter as absolute
+- report paths: the report HEADER prints contract/system/adapter as absolute
   paths (`/Users/you/...`) — printing them relative to the cwd would make
   reports, CI logs, and recordings cleaner (noticed while scripting
-  marketing/demo.tape; the widest report lines are exactly these). Related
-  wrinkle found writing docs/ci.md: `replay` imports adapter/system from
-  meta's absolute paths, so a report.json downloaded from a CI runner does
-  not replay on a dev machine (paths point at the runner FS) — relative-to-
+  marketing/demo.tape; the widest report lines are exactly these). The
+  "reproduce:" line was fixed 2026-07-02 (it now prints the path the CLI
+  actually wrote, cwd-relative); the header lines remain. Related wrinkle
+  found writing docs/ci.md: `replay` imports adapter/system from meta's
+  absolute paths, so a report.json downloaded from a CI runner does not
+  replay on a dev machine (paths point at the runner FS) — relative-to-
   contract meta paths would make reports portable; docs/ci.md documents the
-  caveat honestly meanwhile.
+  caveat honestly meanwhile. Also: the checked-in examples/order-bot and
+  examples/wallet reports embed machine-local absolute paths and (since the
+  demo-to-cwd change) are no longer refreshed by demo runs — regenerate them
+  once when this lands.
 - `verify --strict` — exit nonzero on approved-with-warnings, for teams that
   want UNCHECKED to block merges. Today docs/ci.md ships the jq recipe
   (`test "$(jq -r .verdict.status …)" = approved`); a flag would be friendlier.
   Only add if users ask — the recipe works.
-- demo writes its report files INTO the package directory
-  (`node_modules/pacto-lang/examples/order-bot/` when npm-installed) — works
-  (verified from a temp-dir install, the npx cache is writable too), but
-  writing to the user's cwd would be friendlier for npx users and would make
-  the post-demo `pacto replay` hint copy-pasteable from any directory. Pairs
-  with the relative-report-paths idea above.
 - site: once `marketing/demo.mp4`/`.webm` are rendered (see marketing/RECORDING.md),
   copy them into `site/` and uncomment the ready-made `<video>` block in
   `site/index.html` (the static excerpt below it stays as fallback).
@@ -151,6 +150,30 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Demo reports now land in the CALLER'S cwd (promoted from Ideas:
+  "demo writes into the package directory" — Now was empty and both Later
+  items wait on André, so the PO took the highest-leverage idea for the
+  `npx pacto-lang demo` hero path): `pacto demo` writes order-bot.report.* +
+  order-bot.buggy.report.* into the current directory instead of
+  `node_modules/pacto-lang/examples/order-bot/`, so npx users can actually
+  open the files and the closing hint is copy-pasteable from wherever they
+  ran it (`pacto replay order-bot.buggy.report.json 1` — works from any cwd
+  because report meta paths are absolute). Plumbing: `runVerifyV3` gained an
+  optional `reportBase`; `renderReport` gained an optional second arg
+  `{ reportJsonPath }` (additive per guardrails) so the "reproduce:" line
+  inside reports points at the file the CLI actually wrote. Plain
+  `pacto verify` is unchanged in location, but its reproduce line now prints
+  the as-passed relative path instead of an absolute `/Users/...` one — which
+  makes reality match the README excerpt, which already showed the relative
+  form. Side wins: demo no longer churns the checked-in examples/order-bot
+  reports on every run (the restore-after-demo dance of past iterations is
+  dead) and no longer dirties the npx cache. Verified from a packed tarball
+  installed in a temp dir: demo run from a SEPARATE cwd → exit 0, 4 files in
+  that cwd, zero reports written inside the package, and replay of the cwd
+  report reproduces the planted violation (exit 0). 85/85 tests (1 new:
+  tests/demo.test.mjs runs the demo in a temp cwd and asserts all of the
+  above), demo exit 0 from the repo root too (root artifacts gitignored).
+  Files: bin/pacto.js, src/report3.js, .gitignore, tests/demo.test.mjs (new).
 - 2026-07-02 — CI story shipped (the "`--json` on verify" Later item, resolved
   as documentation exactly as the item suspected): `docs/ci.md` (new) — exit
   codes table (verify only ever exits 0/1/2; 3 is AI-verbs-only, stated

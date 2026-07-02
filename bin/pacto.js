@@ -166,7 +166,9 @@ function cmdCompileV1(specPath, flags) {
 
 // Run the full verify pipeline, print the report, write <contract>.report.md
 // and <contract>.report.json (SPEC §9). Returns the result JSON.
-async function runVerifyV3(contractPath, { adapter, system, props, seed, sequences }) {
+// `reportBase` (optional) redirects the report files to `<reportBase>.report.*`
+// — the demo uses it to write into the user's cwd instead of the package dir.
+async function runVerifyV3(contractPath, { adapter, system, props, seed, sequences, reportBase }) {
   if (!contractPath) {
     throw usageError('usage: pacto verify <contract.md> --adapter <p> --system <p> [--props <p>] [--seed n] [--sequences n]');
   }
@@ -180,11 +182,11 @@ async function runVerifyV3(contractPath, { adapter, system, props, seed, sequenc
     seed: seed ?? DEFAULT_SEED,
     sequences: sequences ?? DEFAULT_SEQUENCES,
   });
-  const report = renderReport(result);
-  console.log(report.text);
-  const base = contractPath.replace(/\.md$/i, '');
+  const base = reportBase ?? contractPath.replace(/\.md$/i, '');
   const mdPath = `${base}.report.md`;
   const jsonPath = `${base}.report.json`;
+  const report = renderReport(result, { reportJsonPath: jsonPath });
+  console.log(report.text);
   fs.writeFileSync(mdPath, report.md);
   fs.writeFileSync(jsonPath, safeStringify(result) + '\n');
   console.log(`report : ${mdPath}`);
@@ -206,6 +208,11 @@ async function cmdDemo() {
   const adapter = rel('examples/order-bot/adapter.mjs');
   const buggySystem = rel('examples/order-bot/system-buggy.mjs');
   const fixedSystem = rel('examples/order-bot/system.mjs');
+  // Reports land in the user's CURRENT directory, not next to the contract:
+  // under npx the contract lives in a cache dir nobody ever cds into, so
+  // cwd-written reports are the only ones the user can open — and the replay
+  // hint below becomes copy-pasteable from wherever the demo was run.
+  const reportBase = 'order-bot';
   const WHERE = 'validate against the menu';
 
   console.log('PACTO DEMO — one contract, two implementations, the gate decides.');
@@ -217,13 +224,12 @@ async function cmdDemo() {
   console.log('');
   console.log(`━━━ RUN 1/2 — the buggy system (${buggySystem}) — expect REJECTED ━━━`);
   console.log('');
-  const buggy = await runVerifyV3(contract, { adapter, system: buggySystem });
+  const buggy = await runVerifyV3(contract, { adapter, system: buggySystem, reportBase });
   // Preserve run 1's artifacts before run 2 overwrites them, so the buggy
   // run's counterexamples stay reproducible after the demo ends.
-  const demoBase = contract.replace(/\.md$/i, '');
-  const buggyReportPath = `${demoBase}.buggy.report.json`;
-  fs.copyFileSync(`${demoBase}.report.md`, `${demoBase}.buggy.report.md`);
-  fs.copyFileSync(`${demoBase}.report.json`, buggyReportPath);
+  const buggyReportPath = `${reportBase}.buggy.report.json`;
+  fs.copyFileSync(`${reportBase}.report.md`, `${reportBase}.buggy.report.md`);
+  fs.copyFileSync(`${reportBase}.report.json`, buggyReportPath);
   const buggyRejected = buggy.verdict.status === 'rejected';
   const buggyWhere = buggy.verdict.rootCauses.includes(WHERE);
   console.log('');
@@ -232,7 +238,7 @@ async function cmdDemo() {
   console.log('');
   console.log(`━━━ RUN 2/2 — the fixed system (${fixedSystem}) — expect APPROVED ━━━`);
   console.log('');
-  const fixed = await runVerifyV3(contract, { adapter, system: fixedSystem });
+  const fixed = await runVerifyV3(contract, { adapter, system: fixedSystem, reportBase });
   const fixedApproved = fixed.verdict.status === 'approved' || fixed.verdict.status === 'approved-with-warnings';
   console.log('');
   console.log(`expectation — verdict APPROVED (warnings ok): ${fixedApproved ? '✓' : `✗ (got ${fixed.verdict.status})`}`);
