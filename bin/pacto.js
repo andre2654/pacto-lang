@@ -41,6 +41,36 @@ function die(msg, code = 2) { console.error(`pacto: ${msg}`); process.exit(code)
 
 function usageError(msg) { const e = new Error(msg); e.exitCode = 2; return e; }
 
+// ---- terminal color (TTY-gated) ------------------------------------------------
+// ANSI 256-color, applied ONLY when stdout is a TTY (respects NO_COLOR, honors
+// FORCE_COLOR). Piped output, CI logs and the written .report.md files stay
+// plain text, so nothing downstream — tests, report.json, replay — is affected.
+const COLOR = (!!process.stdout.isTTY && !process.env.NO_COLOR) || !!process.env.FORCE_COLOR;
+const wrap = (open, s) => (COLOR ? `\x1b[${open}m${s}\x1b[0m` : s);
+const c = {
+  red: (s) => wrap('38;5;203', s), green: (s) => wrap('38;5;42', s),
+  amber: (s) => wrap('38;5;214', s), cyan: (s) => wrap('1;38;5;44', s),
+  violet: (s) => wrap('38;5;141', s), dim: (s) => wrap('2', s), bold: (s) => wrap('1', s),
+};
+
+// Colorize a rendered report (SPEC §8) line by line for terminal display.
+function colorizeReport(text) {
+  if (!COLOR) return text;
+  return text.split('\n').map((line) => {
+    if (/←\s*THE ERROR IS HERE/.test(line)) return c.bold(c.red(line));
+    if (/tainted \(not judged\)/.test(line)) return c.dim(line);
+    if (/(❌|✗)/.test(line)) return /REJECTED|FAILED/.test(line) ? c.bold(c.red(line)) : c.red(line);
+    if (/✅/.test(line)) return /APPROVED/.test(line) ? c.bold(c.green(line)) : c.green(line);
+    if (/⚠/.test(line)) return c.amber(line);
+    if (/^## /.test(line)) return c.cyan(line);
+    if (/^\s*(WHERE|WHAT)\s*:/.test(line)) return c.red(line);
+    if (/^\s*CODE\s*:/.test(line)) return c.dim(line);
+    if (/^\s*(reproduce:|AI translation)/.test(line)) return c.dim(line);
+    if (/minimized counterexample/.test(line)) return c.amber(line);
+    return line;
+  }).join('\n');
+}
+
 // JSON.stringify that survives whatever the adapter put in trace outputs
 // (cycles, BigInts): the report JSON must ALWAYS be written after a verify run
 // (SPEC §9) — a weird trace value must not turn a rejection into exit 2.
@@ -200,11 +230,11 @@ async function runVerifyV3(contractPath, { adapter, system, props, seed, sequenc
     if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) result.meta[key] = rel;
   }
   const report = renderReport(result, { reportJsonPath: jsonPath });
-  console.log(report.text);
+  console.log(colorizeReport(report.text));
   fs.writeFileSync(mdPath, report.md);
   fs.writeFileSync(jsonPath, safeStringify(result) + '\n');
-  console.log(`report : ${mdPath}`);
-  console.log(`report : ${jsonPath}`);
+  console.log(c.dim(`report : ${mdPath}`));
+  console.log(c.dim(`report : ${jsonPath}`));
   return result;
 }
 
@@ -229,14 +259,14 @@ async function cmdDemo() {
   const reportBase = 'order-bot';
   const WHERE = 'validate against the menu';
 
-  console.log('PACTO DEMO — one contract, two implementations, the gate decides.');
+  console.log(c.bold('PACTO DEMO — one contract, two implementations, the gate decides.'));
   console.log('');
-  console.log(`contract : ${contract}`);
+  console.log(c.dim(`contract : ${contract}`));
   console.log('The bot below ships a planted bug: the "validate against the menu" stage');
   console.log('approves unknown items at an invented price of 24.00. Watch the gate find it,');
   console.log('localize it to the exact stage, and minimize a counterexample — no AI involved.');
   console.log('');
-  console.log(`━━━ RUN 1/2 — the buggy system (${buggySystem}) — expect REJECTED ━━━`);
+  console.log(c.cyan(`━━━ RUN 1/2 — the buggy system (${buggySystem}) — expect REJECTED ━━━`));
   console.log('');
   const buggy = await runVerifyV3(contract, { adapter, system: buggySystem, reportBase });
   // Preserve run 1's artifacts before run 2 overwrites them, so the buggy
@@ -246,20 +276,21 @@ async function cmdDemo() {
   fs.copyFileSync(`${reportBase}.report.json`, buggyReportPath);
   const buggyRejected = buggy.verdict.status === 'rejected';
   const buggyWhere = buggy.verdict.rootCauses.includes(WHERE);
+  const tick = (b) => (b ? c.green('✓') : c.red('✗'));
   console.log('');
-  console.log(`expectation — verdict REJECTED            : ${buggyRejected ? '✓' : `✗ (got ${buggy.verdict.status})`}`);
-  console.log(`expectation — WHERE = "${WHERE}" : ${buggyWhere ? '✓' : `✗ (root causes: ${buggy.verdict.rootCauses.join(', ') || 'none'})`}`);
+  console.log(`expectation — verdict REJECTED            : ${buggyRejected ? tick(true) : c.red(`✗ (got ${buggy.verdict.status})`)}`);
+  console.log(`expectation — WHERE = "${WHERE}" : ${buggyWhere ? tick(true) : c.red(`✗ (root causes: ${buggy.verdict.rootCauses.join(', ') || 'none'})`)}`);
   console.log('');
-  console.log(`━━━ RUN 2/2 — the fixed system (${fixedSystem}) — expect APPROVED ━━━`);
+  console.log(c.cyan(`━━━ RUN 2/2 — the fixed system (${fixedSystem}) — expect APPROVED ━━━`));
   console.log('');
   const fixed = await runVerifyV3(contract, { adapter, system: fixedSystem, reportBase });
   const fixedApproved = fixed.verdict.status === 'approved' || fixed.verdict.status === 'approved-with-warnings';
   console.log('');
-  console.log(`expectation — verdict APPROVED (warnings ok): ${fixedApproved ? '✓' : `✗ (got ${fixed.verdict.status})`}`);
+  console.log(`expectation — verdict APPROVED (warnings ok): ${fixedApproved ? tick(true) : c.red(`✗ (got ${fixed.verdict.status})`)}`);
   console.log('');
   const ok = buggyRejected && buggyWhere && fixedApproved;
   if (ok) {
-    console.log('demo: both expectations hold ✓ — same bug, same seed, same verdict, every time.');
+    console.log(c.bold(c.green('demo: both expectations hold ✓ — same bug, same seed, same verdict, every time.')));
     console.log('note: the report files above now reflect the LAST run (the fixed system);');
     console.log(`      run 1's rejection was preserved — reproduce the planted bug with:`);
     console.log(`      pacto replay ${buggyReportPath} 1`);

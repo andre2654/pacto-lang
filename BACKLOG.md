@@ -138,6 +138,16 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Demo video reworked per André's notes (shorter + more color,
+  kept terminal): added TTY-gated ANSI color to the CLI report output
+  (bin/pacto.js — green pass, red REJECTED/error, amber unchecked, dim tainted,
+  cyan headers; gated on stdout.isTTY, respects NO_COLOR/FORCE_COLOR, so piped
+  output, .report.md files, CI and the 87 tests stay plain). Tightened
+  demo-pace.sh (fast scroll on boilerplate, linger on the money lines) → paced
+  output 57s→25s; retimed demo.tape and set the "Catppuccin Mocha" theme. Re-
+  rendered: 69s→30.8s, now in color. Gif 14 MB→8.5 MB (gifsicle). Verified by
+  extracting mp4 frames and eyeballing them (blame block + final verdict).
+  Media replaced in marketing/ and site/; README embeds unchanged (same paths).
 - 2026-07-02 — Demo video rendered + embedded (was BLOCKED on André): ran
   `vhs marketing/demo.tape` → demo.gif/mp4/webm; gif optimized with gifsicle
   from 15 MB to 9.1 MB (under GitHub's ~10 MB inline budget). Embedded the gif

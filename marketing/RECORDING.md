@@ -26,7 +26,10 @@ The gif is for the GitHub README; mp4/webm are for the landing page
 
 ## 3. Check before publishing
 
-- [ ] Total length ~70s (acceptance window: 60–90s).
+- [ ] Total length ~31s (acceptance window: 25–40s — punchy, not the old 70s).
+- [ ] Color rendered: green passes, red `❌ REJECTED`, amber `⚠️`, dim tainted/
+      secondary lines, cyan section headers. The CLI colors its report on a TTY;
+      demo-pace.sh forces it on through the pacing pipe (`FORCE_COLOR=1`).
 - [ ] The recording ENDS on the verdict: `⚠️ APPROVED WITH WARNINGS` visible
       in the final frame, after the `❌ REJECTED` of run 1 earlier.
 - [ ] `← THE ERROR IS HERE` and the 2-step minimized counterexample got their
@@ -34,9 +37,10 @@ The gif is for the GitHub README; mp4/webm are for the landing page
 - [ ] No line wrapped. The widest report line is 142 chars; the tape's
       1280px/14pt terminal fits ~146. If something wraps, raise `Set Width`.
 - [ ] The output wasn't cut at the end. If it was, the machine paced slower
-      than measured — raise the `Sleep 62s` in the tape and re-render.
-- [ ] File size: GitHub renders README gifs best under ~10 MB. If the gif is
-      heavier, lower `Set Framerate` to 20, or shrink `Set Width`/`FontSize`
+      than measured — raise the `Sleep 26s` in the tape and re-render.
+- [ ] File size: GitHub renders README gifs best under ~10 MB. Run the gifsicle
+      step from the tape header (`-O3 --lossy=90 --colors 160` got 14 MB → 8.5 MB).
+      If still heavy, lower `Set Framerate` to 20 or shrink `Set Width`/`FontSize`
       proportionally (keep ≥146 columns), and re-render.
 
 ## 4. Notes
