@@ -63,14 +63,10 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Later
 
-- **[PO] GitHub repo prep — REMAINDER** — most of this item landed on 2026-07-02
-  (see Done: repo is LIVE at https://github.com/andre2654/pacto-lang, public,
-  MIT LICENSE, description, 8 topics, URL sweep done, package.json repository
-  metadata). What REMAINS: CONTRIBUTING.md with the CTA "write the contract for
-  YOUR system and tell us where the language pinches" + social preview text
-  (for André to create the image from).
-  NOTE (2026-07-02): once `marketing/demo.gif` is rendered (see
-  marketing/RECORDING.md), embed it at the top of README.md.
+- **[dev] Embed demo.gif in README** — BLOCKED until André renders it
+  (`brew install vhs && vhs marketing/demo.tape`, see marketing/RECORDING.md).
+  Once `marketing/demo.gif` exists: embed at the top of README.md, check the
+  <10 MB GitHub rendering budget noted in RECORDING.md.
   NOTE: any code/docs change now needs `git commit` — commit at the end of each
   iteration with a clear message (do NOT push without André's ok; local commits fine).
 - **[dev] Second domain example** — a contract for something non-bot (e.g. an

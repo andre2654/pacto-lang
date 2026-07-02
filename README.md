@@ -120,6 +120,10 @@ npm test              # node:test suites for parser, runner, explorer, report, A
 
 Zero npm dependencies; plain ESM JavaScript, Node >= 18.
 
+Want to help? The most useful contribution is writing a contract for *your*
+system and telling us where the language pinches — see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Legacy: Pacto v1 (`.pacto` specs for pure functions)
 
 The original prototype — a small DSL (`feature/entry/example/rule/invariant`)

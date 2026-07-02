@@ -5,7 +5,7 @@ contract : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.
 system   : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/system.mjs
 adapter  : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/adapter.mjs
 props    : /Users/saraiva/Documents/Andromeda/pacto/examples/order-bot/contract.props.mjs
-run      : 2026-07-02T14:13:00.200Z · seed 0xC0FFEE · 300 sequences · reproducible
+run      : 2026-07-02T15:22:40.075Z · seed 0xC0FFEE · 300 sequences · reproducible
 ```
 
 ## SCENARIOS — exact traces, executed against the real system
