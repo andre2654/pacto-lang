@@ -12,6 +12,8 @@ fixa, contraexemplos minimizados e culpa por etapa ("THE ERROR IS HERE").
 Tudo que o gate não consegue checar é reportado como UNCHECKED — explícito,
 nunca silencioso.
 
+![Pacto verificando um bot de pedidos feito por IA: o gate reprova a versão bugada com culpa por etapa e um contraexemplo minimizado, depois aprova a correção — mesma seed, mesmo veredito, sempre.](https://raw.githubusercontent.com/andre2654/pacto-lang/main/marketing/demo.gif)
+
 ```
 CONTRATO (.md, aprovado por humano)
    │                    ┌──────────────────────────────────┐

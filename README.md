@@ -10,6 +10,8 @@ traces, seeded model exploration, minimized counterexamples, and stage-level
 blame ("THE ERROR IS HERE"). Whatever the gate cannot check is reported as
 UNCHECKED — explicit, never silent.
 
+![Pacto verifying an AI-built order bot: the gate rejects the buggy version with stage-level blame and a minimized counterexample, then approves the fix — same seed, same verdict, every time.](https://raw.githubusercontent.com/andre2654/pacto-lang/main/marketing/demo.gif)
+
 ```
 CONTRACT (.md, human-approved)
    │                    ┌────────────────────────────────┐

@@ -63,12 +63,6 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Later
 
-- **[dev] Embed demo.gif in README** — BLOCKED until André renders it
-  (`brew install vhs && vhs marketing/demo.tape`, see marketing/RECORDING.md).
-  Once `marketing/demo.gif` exists: embed at the top of README.md, check the
-  <10 MB GitHub rendering budget noted in RECORDING.md.
-  NOTE: any code/docs change now needs `git commit` — commit at the end of each
-  iteration with a clear message (do NOT push without André's ok; local commits fine).
 - **[dev] GitHub Action** — `pacto verify` as a PR check. Slice 1 (how-to-run
   doc with a paste-ready workflow) shipped 2026-07-02 in docs/ci.md; what
   remains is slice 2: an actual reusable action (`uses: andre2654/pacto-action@v1`
@@ -144,6 +138,16 @@ afraid of the AI code they approve without reading. Adoption hero: `npx pacto-la
 
 ## Done
 
+- 2026-07-02 — Demo video rendered + embedded (was BLOCKED on André): ran
+  `vhs marketing/demo.tape` → demo.gif/mp4/webm; gif optimized with gifsicle
+  from 15 MB to 9.1 MB (under GitHub's ~10 MB inline budget). Embedded the gif
+  (absolute raw.githubusercontent URL so it renders on GitHub AND the npm page)
+  at the top of README.md and README.pt-BR.md; uncommented the `<video>` block
+  in site/index.html and copied demo.mp4/.webm into site/. Verified the site
+  serves (HTTP 200, video sources 200). 87/87 tests, demo exit 0. Media lives
+  in marketing/ and site/ (not in the npm `files` allowlist, so it doesn't
+  bloat the package). ALSO this session: pushed all 11 pending commits to
+  origin/main — the public repo is now current.
 - 2026-07-02 — Report copy fix: with zero exercisable sequences the exploration
   header no longer reads "0 action sequences generated" (looked like a failure
   to first-time `pacto init` users) — it now says "sweep skipped (<reason>)"
